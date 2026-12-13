@@ -123,7 +123,7 @@ export function buildKL801RotaryKiln(mats, cad = null) {
   kilnAssembly.add(flameGroup);
   root.add(kilnAssembly);
 
-  // 4 Concrete Kiln Piers + Trunnion Rollers + Thrust Roller
+  // 4 Concrete Kiln Piers with Soleplates + Trunnion Rollers + Thrust Roller
   for (let idx = 0; idx < pierLocalXs.length; idx++) {
     const px = pierLocalXs[idx];
     const wx = kilnMidX + px * Math.cos(slopeAngle);
@@ -133,14 +133,19 @@ export function buildKL801RotaryKiln(mats, cad = null) {
     pier.position.set(wx, pierH / 2, K.z);
     pier.castShadow = true;
     pier.receiveShadow = true;
-    root.add(pier);
+    const solePlate = new THREE.Mesh(new THREE.BoxGeometry(2.68, 0.14, 5.75), mats.structuralSteel);
+    solePlate.position.set(wx, pierH + 0.05, K.z);
+    root.add(pier, solePlate);
     for (const tz of [-1.58, 1.58]) {
-      const roller = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.96, 18), mats.kilnTire);
+      const roller = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.96, 20), mats.kilnTire);
       roller.rotation.z = Math.PI / 2;
       roller.position.set(wx, wy - R - 0.24, K.z + tz);
-      const bearing = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.68, 0.76), mats.saddleBlue);
-      bearing.position.set(wx, pierH + 0.32, K.z + tz);
-      root.add(roller, bearing);
+      const bearing = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.68, 0.78), mats.saddleBlue);
+      bearing.position.set(wx, pierH + 0.36, K.z + tz);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 1.32, 12), mats.stainlessDark);
+      cap.rotation.z = Math.PI / 2;
+      cap.position.set(wx, pierH + 0.68, K.z + tz);
+      root.add(roller, bearing, cap);
     }
     if (idx === 1) {
       const thrustCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 1.1, 12), mats.safetyYellow);
@@ -161,21 +166,44 @@ export function buildKL801RotaryKiln(mats, cad = null) {
     root.add(post, camHead);
   }
 
-  // DR-801 Central Girth-Gear Drive + Pony Drive
+  // DR-801 Central Girth-Gear Pinion Drive Station + Detailed Emergency Diesel Pony Drive!
   const driveX = kilnMidX + girthX * Math.cos(slopeAngle);
-  const drivePier = new THREE.Mesh(new THREE.BoxGeometry(5.6, 2.3, 3.4), mats.concreteDark);
+  const drivePier = new THREE.Mesh(new THREE.BoxGeometry(5.8, 2.3, 3.6), mats.concreteDark);
   drivePier.position.set(driveX, 1.15, K.z + 3.8);
+  const drivePlate = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.12, 3.4), mats.structuralSteel);
+  drivePlate.position.set(driveX, 2.34, K.z + 3.8);
   const mainGear = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.7, 1.6), mats.andritzBlue);
-  mainGear.position.set(driveX, 3.15, K.z + 3.2);
-  const mainMot = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.7, 16), mats.andritzBlueDark);
-  mainMot.rotation.z = Math.PI / 2;
-  mainMot.position.set(driveX + 1.65, 3.15, K.z + 3.8);
-  const ponyDrive = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.98, 0.90), mats.pumpRed);
-  ponyDrive.position.set(driveX - 1.65, 2.80, K.z + 3.8);
+  mainGear.position.set(driveX, 3.22, K.z + 3.3);
+  const pinion = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.64, 16), mats.kilnTire);
+  pinion.rotation.z = Math.PI / 2;
+  pinion.position.set(driveX, 3.62, K.z + 2.48);
+  const mainCpl = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.48, 0.48), mats.safetyYellow);
+  mainCpl.position.set(driveX + 1.02, 3.22, K.z + 3.8);
+  // Detailed Red Diesel Emergency Pony Engine (block, radiator grille, exhaust muffler & curved tailpipe!)
+  const ponyDrive = new THREE.Mesh(new THREE.BoxGeometry(1.42, 1.02, 0.92), mats.pumpRed);
+  ponyDrive.position.set(driveX - 1.72, 2.86, K.z + 3.8);
+  const ponyRad = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.86, 0.78), mats.stainlessDark);
+  ponyRad.position.set(driveX - 2.45, 2.86, K.z + 3.8);
+  const ponyExh = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 1.25, 10), mats.stainlessBright);
+  ponyExh.position.set(driveX - 1.55, 3.92, K.z + 3.6);
+  const ponyCpl = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.34, 0.34), mats.safetyYellow);
+  ponyCpl.position.set(driveX - 0.96, 2.86, K.z + 3.8);
+  // KH-801 Kiln Feed Hood with External Vertical Buckstay Stiffeners
   const feedHood = new THREE.Mesh(new THREE.BoxGeometry(2.4, 5.0, 4.8), mats.flueDuct);
   feedHood.position.set(K.xFeed + 1.0, ELEV.KILN_AXIS_FEED + 0.2, K.z);
   feedHood.castShadow = true;
-  root.add(drivePier, mainGear, mainMot, ponyDrive, feedHood);
+  for (const bz of [-1.6, 0, 1.6]) {
+    const buck = new THREE.Mesh(new THREE.BoxGeometry(2.58, 5.05, 0.16), mats.structuralSteel);
+    buck.position.set(K.xFeed + 1.0, ELEV.KILN_AXIS_FEED + 0.2, K.z + bz);
+    root.add(buck);
+  }
+  root.add(drivePier, drivePlate, mainGear, pinion, mainCpl, ponyDrive, ponyRad, ponyExh, ponyCpl, feedHood);
+  if (!cad) {
+    const mainMot = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.7, 16), mats.andritzBlueDark);
+    mainMot.rotation.z = Math.PI / 2;
+    mainMot.position.set(driveX + 1.85, 3.22, K.z + 3.8);
+    root.add(mainMot);
+  }
 
   if (cad) {
     for (const [sx, sy] of [[K.xHot + 0.35, ELEV.KILN_AXIS_HOT], [K.xFeed - 0.25, ELEV.KILN_AXIS_FEED]]) {
