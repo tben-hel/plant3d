@@ -16,7 +16,7 @@
 
 ---
 
-## Scoreboard (4 / 22 at 10/10)
+## Scoreboard (5 / 22 at 10/10)
 
 | # | Tag | Equipment | Module (`site/equipment/`) | Score | Missing Checks |
 |---|---|---|---|---|---|
@@ -24,7 +24,7 @@
 | 2 | `FL-701` | ANDRITZ LimeDry-H™ Mud Filter | `fl701_limedry_filter.js` | **10 / 10** | None (P1–P10 verified) |
 | 3 | `FL-401A/B` | ANDRITZ LimeWhite-H™ WL Disc Filters | `fl401_limewhite_filters.js` | **10 / 10** | None (P1–P10 verified) |
 | 4 | `ESP-701` | ANDRITZ Dry ESP + ID Fan + Stack | `esp701_esp_stack.js` | **10 / 10** | None (P1–P10 verified) |
-| 5 | `FD-701` | ANDRITZ LimeFlash-H™ Flash Dryer | `fd701_flash_dryer.js` | **6 / 10** | P3, P5, P9, P10 |
+| 5 | `FD-701` | ANDRITZ LimeFlash-H™ Flash Dryer | `fd701_flash_dryer.js` | **10 / 10** | None (P1–P10 verified) |
 | 6 | `FH-801` | ANDRITZ LimeFire™ Burner & Crusher | `fh801_burner_crusher.js` | **7 / 10** | P2, P9, P10 |
 | 7 | `SL-201` | ANDRITZ LimeSlake™ Slaker-Classifier | `sl201_slaker_classifier.js` | **7 / 10** | P3, P9, P10 |
 | 8 | `R-301..304` | ANDRITZ LimeMilk™ Causticizers | `r301_causticizers.js` | **7 / 10** | P2, P9, P10 |
@@ -86,12 +86,13 @@
 - **Renders:** Before `renders/ESP-701/2026-12-13_score6.png` → After `renders/ESP-701/2026-12-13_score10.png`
 
 ### 5. `FD-701` — ANDRITZ LimeFlash-H™ Lime Mud Flash Dryer (`site/equipment/fd701_flash_dryer.js`)
-- **Score:** `6 / 10` (`P1 P2 P4 P6 P7 P8` pass; missing `P3 P5 P9 P10`)
+- **Score:** `10 / 10` (`P1–P10` all verified against ANDRITZ LimeFlash-H™ reference)
 - **ANDRITZ References (ANDRITZ):**
   - Product page: https://www.andritz.com/products-en/pulp-and-paper/pulp-production/kraft-pulp/white-liquor-plants/lime-kiln
   - Image 1 (ANDRITZ): `research/FD-701/andritz_limeflash_h_1.jpg` (https://www.andritz.com/resource/image/659342/keyvisual-highres/xs/3/linkedin-wlph-family.png)
   - Image 2 (ANDRITZ): `research/FD-701/andritz_limedry_flash_2.jpg` (https://www.andritz.com/resource/blob/47984/946f1f588d9ba4d9451df1391ddb2f71/pp-kk-recausticizing-limedry-data.png)
-- **Key Dimensions & ANDRITZ Features:** No chain section; vertical insulated flash drying riser duct from kiln feed end, twin tangential cyclones with rectangular scroll inlets, stiffening rings, bolted inspection hatches, rotary airlocks (`AL-701A/B`), mud slinger/feeder `MF-701`, access platform with handrails & caged ladder.
+- **Key Dimensions & ANDRITZ Features:** No chain section; vertical insulated flash drying riser duct from kiln feed end, twin tangential cyclones with rectangular scroll inlets, stiffening rings, bolted inspection hatches, rotary airlocks (`AL-701A/B`), mud slinger/feeder `MF-701`, access platform with handrails & caged ladder, bolted cyclone barrel/cone hatches, riser poke doors, 6.4 × 6.6 m cyclone-top grating platform, riveted 3D `ANDRITZ FD-701` nameplate.
+- **Renders:** Before `renders/FD-701/2026-12-13_score6.png` → After `renders/FD-701/2026-12-13_score10.png`
 
 ### 6. `FH-801` — ANDRITZ LimeFire™ Multi-Fuel Burner, Firing Hood & Crusher (`site/equipment/fh801_burner_crusher.js`)
 - **Score:** `7 / 10` (`P1 P3 P4 P5 P6 P7 P8` pass; missing `P2 P9 P10`)

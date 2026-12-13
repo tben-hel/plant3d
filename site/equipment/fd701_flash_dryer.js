@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { ELEV, POS } from '../core/layout.js';
 import { makeSignTexture } from '../core/materials.js';
-import { addLinkCylinder } from './_shared.js';
+import { addLinkCylinder, addEquipmentNameplate } from './_shared.js';
 
 export function buildFD701FlashDryer(mats, cad = null) {
   const fdGroup = new THREE.Group();
@@ -111,6 +111,84 @@ export function buildFD701FlashDryer(mats, cad = null) {
   fdSign.position.set(0.6, ELEV.FLASH_CYCLONE + 6.4, -2.6);
   fdSign.rotation.y = Math.PI;
   fdGroup.add(fdSign);
+
+  // Bolted inspection hatches on each cyclone barrel & cone + riser poke doors
+  for (const cs of cycSpecs) {
+    const baseY = ELEV.FLASH_CYCLONE + 1.6;
+    for (const [hy, hr] of [[0.6, cs.r], [-(cs.hCyl / 2 + cs.hCone * 0.35), cs.r * 0.62]]) {
+      const hatch = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.72, 0.10), mats.stainlessDark);
+      hatch.position.set(cs.x + hr + 0.04, baseY + hy, cs.z);
+      hatch.rotation.y = Math.PI / 2;
+      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.24, 0.05), mats.safetyYellow);
+      handle.position.set(cs.x + hr + 0.12, baseY + hy, cs.z);
+      fdGroup.add(hatch, handle);
+    }
+  }
+  for (const ry of [9.2, 13.0, 16.2]) {
+    const poke = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.55, 0.10), mats.stainlessDark);
+    poke.position.set(-1.2, ry, 1.27);
+    fdGroup.add(poke);
+  }
+
+  // Cyclone-top grating access platform with safety-yellow handrails + caged ladder
+  const platY = ELEV.FLASH_CYCLONE + 1.6 + 3.6 / 2 + 0.25;
+  const plat = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.08, 6.6), mats.grating);
+  plat.position.set(0.6, platY, 0.1);
+  fdGroup.add(plat);
+  for (const [px, pz] of [[-2.6, -3.2], [3.8, -3.2], [-2.6, 3.4], [3.8, 3.4]]) {
+    const col = new THREE.Mesh(new THREE.BoxGeometry(0.18, platY, 0.18), mats.structuralSteel);
+    col.position.set(px, platY / 2, pz);
+    fdGroup.add(col);
+  }
+  for (const ry of [0.55, 1.08]) {
+    for (const [w, d, x, z] of [[6.4, 0.045, 0.6, -3.2], [6.4, 0.045, 0.6, 3.4], [0.045, 6.6, -2.6, 0.1], [0.045, 6.6, 3.8, 0.1]]) {
+      const r = new THREE.Mesh(new THREE.BoxGeometry(w, 0.045, d), mats.safetyYellow);
+      r.position.set(x, platY + ry, z);
+      fdGroup.add(r);
+    }
+  }
+  for (let i = 0; i <= 4; i++) {
+    for (const z of [-3.2, 3.4]) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.1, 0.05), mats.safetyYellow);
+      post.position.set(-2.6 + i * 1.6, platY + 0.55, z);
+      fdGroup.add(post);
+    }
+  }
+  // Caged vertical ladder from LimeDry deck to cyclone platform (west face)
+  const ladX = -2.75, ladZ = -2.4, ladY0 = ELEV.LIMEDRY_DECK;
+  const ladH = platY - ladY0;
+  for (const dz of [-0.22, 0.22]) {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.05, ladH, 0.05), mats.safetyYellow);
+    rail.position.set(ladX, ladY0 + ladH / 2, ladZ + dz);
+    fdGroup.add(rail);
+  }
+  const rungN = Math.floor(ladH / 0.3);
+  const rungIM = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.016, 0.016, 0.44, 6), mats.safetyYellow, rungN);
+  const rungD = new THREE.Object3D();
+  for (let i = 0; i < rungN; i++) {
+    rungD.position.set(ladX, ladY0 + 0.3 + i * 0.3, ladZ);
+    rungD.rotation.set(Math.PI / 2, 0, 0);
+    rungD.updateMatrix();
+    rungIM.setMatrixAt(i, rungD.matrix);
+  }
+  rungIM.instanceMatrix.needsUpdate = true;
+  fdGroup.add(rungIM);
+  for (let y = ladY0 + 2.2; y < platY; y += 0.9) {
+    const hoop = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.018, 4, 14, Math.PI), mats.safetyYellow);
+    hoop.position.set(ladX - 0.36, y, ladZ);
+    hoop.rotation.set(Math.PI / 2, 0, Math.PI / 2);
+    fdGroup.add(hoop);
+  }
+
+  addEquipmentNameplate(fdGroup, {
+    tag: 'FD-701',
+    model: 'ANDRITZ LimeFlash-H™ Flash Dryer',
+    spec: 'CY-701A/B · No chains · 480 °C gas',
+    pos: [-1.2, ELEV.LIMEDRY_DECK + 2.6, 1.32],
+    rotY: 0,
+    width: 1.3,
+    height: 0.56,
+  }, mats);
 
   if (cad) {
     cad.addPRS('finnedMotor', mats.andritzBlue, [POS.FD701.x - 2.65, ELEV.LIMEDRY_DECK + 0.65, POS.FD701.z - 0.15], [0, 0, 0], [0.88, 0.88, 0.88], 1);
