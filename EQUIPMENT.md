@@ -5,7 +5,7 @@ Scale: `1 Three.js unit = 1.00 m`. All 19 equipment modules live in `src/equipme
 
 ---
 
-## Status Summary (6 / 19 Verified)
+## Status Summary (9 / 19 Verified)
 
 | # | Tag | Module | Status |
 |---|---|---|---|
@@ -15,9 +15,9 @@ Scale: `1 Three.js unit = 1.00 m`. All 19 equipment modules live in `src/equipme
 | 4 | `TK-102` | `src/equipment/tk102_weak_wash_tank.js` | [x] Verified |
 | 5 | `TK-101` | `src/equipment/tk101_clean_gl_tank.js` | [x] Verified |
 | 6 | `E-101` | `src/equipment/e101_gl_heater.js` | [x] Verified |
-| 7 | `BN-201` | `src/equipment/bn201_day_silo.js` | [ ] Pending |
-| 8 | `SL-201` | `src/equipment/sl201_slaker_classifier.js` | [ ] Pending |
-| 9 | `R-301..304` | `src/equipment/r301_causticizers.js` | [ ] Pending |
+| 7 | `BN-201` | `src/equipment/bn201_day_silo.js` | [x] Verified |
+| 8 | `SL-201` | `src/equipment/sl201_slaker_classifier.js` | [x] Verified |
+| 9 | `R-301..304` | `src/equipment/r301_causticizers.js` | [x] Verified |
 | 10 | `FL-401A/B` | `src/equipment/fl401_limewhite_filters.js` | [ ] Pending |
 | 11 | `V-402A/B` | `src/equipment/v402_filter_auxiliaries.js` | [ ] Pending |
 | 12 | `TK-501` | `src/equipment/tk501_white_liquor_tank.js` | [ ] Pending |

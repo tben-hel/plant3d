@@ -58,22 +58,34 @@ function createCausticizerUnit(tag, pos, stageIdx, mats) {
     g.add(baffle);
   }
 
-  // Top flat-coned cover ring
-  const topRim = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.06, R + 0.08, 0.18, 32), mats.stainless);
+  // Top flat-coned cover ring + 2 external wind-girder stiffening bands matching permShell span
+  const topRim = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.08, R + 0.10, 0.20, 32), mats.stainless);
   topRim.position.y = baseH + H + 0.08;
   g.add(topRim);
+  for (const frac of [0.35, 0.70]) {
+    const band = new THREE.Mesh(
+      new THREE.CylinderGeometry(R + 0.05, R + 0.05, 0.11, 32, 1, true, cutStart + cutArc, Math.PI * 2 - cutArc),
+      mats.stainlessDark
+    );
+    band.position.y = baseH + H * frac;
+    g.add(band);
+  }
+  // Lower bolted DN600 maintenance manway on South side (+Z)
+  const mw = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.42, 16), mats.stainlessDark);
+  mw.rotation.x = Math.PI / 2;
+  mw.position.set(0, baseH + 1.15, R + 0.10);
+  g.add(mw);
 
-  // Top bridge-mounted Helical-Bevel Vertical Agitator Drive (AG-30x) sitting at ELEV.CAUST_BRIDGE
+  // Top bridge-mounted Helical-Bevel Vertical Agitator Drive (AG-30x) + Mechanical Seal Lantern + Coupling Guard
   const driveY = ELEV.CAUST_BRIDGE + 0.42;
+  const lantern = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.36, 0.52, 14), mats.saddleBlue);
+  lantern.position.y = driveY - 0.56;
   const gear = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.82, 0.78), mats.andritzBlue);
   gear.position.y = driveY;
   gear.castShadow = true;
-  g.add(gear);
-
-  const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.78, 14), mats.andritzBlueDark);
-  motor.rotation.z = Math.PI / 2;
-  motor.position.set(0.68, driveY + 0.16, 0);
-  g.add(motor);
+  const cpl = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.26, 0.28), mats.safetyYellow);
+  cpl.position.set(0.56, driveY + 0.16, 0);
+  g.add(lantern, gear, cpl);
 
   // Rotating vertical agitator shaft + dual 4-blade pitched-blade turbine impellers!
   const rotor = new THREE.Group();
@@ -193,8 +205,10 @@ export function buildCausticizerTrain(mats, cad = null) {
 
   // Rev 6 1-5 cm Causticizer Details: Finned TEFC Motors, Side Thermowells (TT-301..304) & R-304 Grab-Sample Cooling Coil!
   if (cad) {
+    const zAxis = new THREE.Vector3(0, 0, 1);
     for (const [, pos] of specs) {
-      cad.addPRS('finnedMotor', mats.andritzBlueDark, [pos.x + 0.70, ELEV.CAUST_BRIDGE + 0.58, pos.z], [0, 0, 0], [0.98, 0.98, 0.98], 1);
+      cad.addPRS('finnedMotor', mats.andritzBlueDark, [pos.x + 1.02, ELEV.CAUST_BRIDGE + 0.58, pos.z], [0, 0, 0], [0.98, 0.98, 0.98], 1);
+      cad.addBoltedFlange(new THREE.Vector3(pos.x, pos.y + 1.60, pos.z + pos.r + 0.30), zAxis, 0.32, mats, 12);
       // Side flanged thermowell TT-30x + local temperature dial gauge (LOD0)
       cad.addTube([pos.x, pos.y + 3.2, pos.z - pos.r], [pos.x, pos.y + 3.2, pos.z - pos.r - 0.35], 0.025, mats.stainlessBright, 0);
       cad.addPRS('pressureGauge', mats.brass, [pos.x, pos.y + 3.2, pos.z - pos.r - 0.35], [0, Math.PI, 0], [0.85, 0.85, 0.85], 0);
