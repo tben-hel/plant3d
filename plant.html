@@ -61667,26 +61667,50 @@ function buildFilterAuxiliaries(mats, cad = null) {
   const vatBody = new Mesh(new BoxGeometry(vatLen, vatH, vatW), mats.stainless);
   vatBody.position.y = vatH / 2 + 0.15;
   vatBody.castShadow = true;
+  const vatRim = new Mesh(new BoxGeometry(vatLen + 0.16, 0.10, vatW + 0.16), mats.stainlessDark);
+  vatRim.position.y = vatH + 0.14;
   const vatMud = new Mesh(new BoxGeometry(vatLen - 0.16, 0.25, vatW - 0.16), mats.fluidLimeMud);
   vatMud.position.y = vatH + 0.04;
-  flGroup.add(vatBody, vatMud);
+  flGroup.add(vatBody, vatRim, vatMud);
 
+  // External stainless structural stiffener ribs & base mounting foot channels on vat!
+  for (let rx = -2.1; rx <= 2.15; rx += 0.84) {
+    const rib = new Mesh(new BoxGeometry(0.08, vatH, vatW + 0.14), mats.stainlessDark);
+    rib.position.set(rx, vatH / 2 + 0.15, 0);
+    flGroup.add(rib);
+  }
+  for (const fz of [-1.25, 1.25]) {
+    const foot = new Mesh(new BoxGeometry(vatLen + 0.25, 0.14, 0.24), mats.structuralSteel);
+    foot.position.set(0, 0.07, fz);
+    flGroup.add(foot);
+  }
+
+  // Removable / openable LimeDry-H machine-vision hood with curved end-plates, lifting handles & inspection window!
   const hoodGroup = new Group();
   const hoodTop = new Mesh(
-    new CylinderGeometry(1.44, 1.44, vatLen + 0.08, 22, 1, false, -Math.PI * 0.5, Math.PI),
+    new CylinderGeometry(1.44, 1.44, vatLen + 0.08, 24, 1, false, -Math.PI * 0.5, Math.PI),
     mats.stainlessBright
   );
   hoodTop.rotation.z = Math.PI / 2;
   hoodTop.position.y = vatH + 0.15;
+  const hoodWin = new Mesh(new BoxGeometry(1.4, 0.42, 0.06), mats.gaugeFace);
+  hoodWin.position.set(0, vatH + 0.95, -1.24);
+  hoodWin.rotation.x = -0.58;
   const flSign = new Mesh(
     new PlaneGeometry(2.6, 0.60),
     new MeshStandardMaterial({ map: makeSignTexture('FL-701', 'ANDRITZ LimeDry-H™ · 83.5% DS', '#135ca8', '#ffffff'), roughness: 0.35 })
   );
   flSign.position.set(0, vatH + 1.62, -0.05);
   flSign.rotation.y = Math.PI;
-  hoodGroup.add(hoodTop, flSign);
+  hoodGroup.add(hoodTop, hoodWin, flSign);
+  for (const hx of [-1.6, 1.6]) {
+    const handle = new Mesh(new TorusGeometry(0.10, 0.022, 6, 12, Math.PI), mats.safetyYellow);
+    handle.position.set(hx, vatH + 1.60, 0);
+    hoodGroup.add(handle);
+  }
   flGroup.add(hoodGroup);
 
+  // Rotating & Axially Oscillating (±6 mm CPR) Hollow Center Shaft + 8 Sectored Discs
   const rotor = new Group();
   rotor.position.y = vatH + 0.15;
   const hollowShaft = new Mesh(new CylinderGeometry(0.34, 0.34, vatLen + 0.85, 18), mats.stainlessDark);
@@ -61695,10 +61719,10 @@ function buildFilterAuxiliaries(mats, cad = null) {
 
   const nDiscs = 8;
   const pitch = (vatLen - 0.65) / (nDiscs - 1);
-  const discGeo = new CylinderGeometry(1.25, 1.25, 0.09, 18);
+  const discGeo = new CylinderGeometry(1.25, 1.25, 0.09, 20);
   discGeo.rotateZ(Math.PI / 2);
   const cakeIM = new InstancedMesh(discGeo, mats.limeCake, nDiscs);
-  const ribIM = new InstancedMesh(new BoxGeometry(0.12, 2.48, 0.032), mats.stainlessBright, nDiscs * 4);
+  const ribIM = new InstancedMesh(new BoxGeometry(0.12, 2.48, 0.032), mats.stainlessBright, nDiscs * 6);
   let rIdx = 0;
   for (let d = 0; d < nDiscs; d++) {
     const dx = -3.5 * pitch + d * pitch;
@@ -61707,8 +61731,8 @@ function buildFilterAuxiliaries(mats, cad = null) {
     dummy.scale.set(1, 1, 1);
     dummy.updateMatrix();
     cakeIM.setMatrixAt(d, dummy.matrix);
-    for (let k = 0; k < 4; k++) {
-      dummy.rotation.set((k / 4) * Math.PI, 0, 0);
+    for (let k = 0; k < 6; k++) {
+      dummy.rotation.set((k / 6) * Math.PI, 0, 0);
       dummy.updateMatrix();
       ribIM.setMatrixAt(rIdx++, dummy.matrix);
     }
@@ -61724,6 +61748,7 @@ function buildFilterAuxiliaries(mats, cad = null) {
     flGroup.add(scraperBar);
   }
 
+  // Left ±6 mm CPR jack + Rotary Vacuum Valve Head; Right Helical Gearbox + Yellow Belt Guard
   const jack = new Mesh(new BoxGeometry(0.48, 0.44, 0.44), mats.andritzBlue);
   jack.position.set(-vatLen / 2 - 0.68, vatH + 0.15, 0);
   const valveHead = new Mesh(new CylinderGeometry(0.42, 0.42, 0.38, 16), mats.stainlessDark);
@@ -61731,42 +61756,69 @@ function buildFilterAuxiliaries(mats, cad = null) {
   valveHead.position.set(-vatLen / 2 - 0.22, vatH + 0.15, 0);
   const gear = new Mesh(new BoxGeometry(0.68, 0.74, 0.68), mats.andritzBlue);
   gear.position.set(vatLen / 2 + 0.58, vatH + 0.15, 0);
-  const driveM = new Mesh(new CylinderGeometry(0.24, 0.24, 0.72, 14), mats.andritzBlueDark);
-  driveM.rotation.z = Math.PI / 2;
-  driveM.position.set(vatLen / 2 + 0.58, vatH + 0.88, 0);
+  const beltGuard = new Mesh(new BoxGeometry(0.20, 0.88, 0.42), mats.safetyYellow);
+  beltGuard.position.set(vatLen / 2 + 0.96, vatH + 0.52, 0);
   const shower = new Mesh(new CylinderGeometry(0.055, 0.055, vatLen, 10), mats.pipeWashWater);
   shower.rotation.z = Math.PI / 2;
   shower.position.set(0, vatH + 1.40, 0.68);
-  flGroup.add(jack, valveHead, gear, driveM, shower);
+  flGroup.add(jack, valveHead, gear, beltGuard, shower);
+  if (!cad) {
+    const driveM = new Mesh(new CylinderGeometry(0.24, 0.24, 0.72, 14), mats.andritzBlueDark);
+    driveM.rotation.z = Math.PI / 2;
+    driveM.position.set(vatLen / 2 + 0.58, vatH + 0.88, 0);
+    flGroup.add(driveM);
+  }
   root.add(flGroup);
 
-  // SC-701 Cake Discharge Screw -> MF-701
+  // SC-701 Cake Discharge Screw -> MF-701 with bolted end flanges
   addLinkCylinder(root, [POS.FL701.x + 1.4, ELEV.LIMEDRY_DECK + 0.55, POS.FL701.z + 1.35], [POS.FD701.x - 1.4, ELEV.LIMEDRY_DECK + 1.38, POS.FD701.z - 0.5], 0.26, 0.26, mats.stainlessDark);
 
-  // VP-701A/B Twin Liquid-Ring Vacuum Pumps + V-701 Separator
+  // Ground-Floor VP-701A/B Twin Liquid-Ring Vacuum Pumps on Steel Skids + Dished V-701 Filtrate Separator on Legs!
   const vpGroup = new Group();
   vpGroup.position.set(POS.VP701.x, 0, POS.VP701.z);
   for (const vz of [-0.95, 0.95]) {
-    const vpBody = new Mesh(new CylinderGeometry(0.55, 0.55, 1.35, 16), mats.andritzBlue);
+    const skid = new Mesh(new BoxGeometry(2.65, 0.16, 1.05), mats.structuralSteel);
+    skid.position.set(-0.55, 0.08, vz);
+    const vpBody = new Mesh(new CylinderGeometry(0.55, 0.55, 1.35, 18), mats.andritzBlue);
     vpBody.rotation.z = Math.PI / 2;
     vpBody.position.set(0, 0.72, vz);
-    const vpMot = new Mesh(new CylinderGeometry(0.36, 0.36, 1.05, 14), mats.andritzBlueDark);
-    vpMot.rotation.z = Math.PI / 2;
-    vpMot.position.set(-1.35, 0.72, vz);
+    const vpCpl = new Mesh(new BoxGeometry(0.24, 0.26, 0.28), mats.safetyYellow);
+    vpCpl.position.set(-0.78, 0.72, vz);
     addLinkCylinder(vpGroup, [0.35, 1.15, vz], [0.35, 1.75, vz], 0.12, 0.12, mats.stainless);
-    vpGroup.add(vpBody, vpMot);
+    vpGroup.add(skid, vpBody, vpCpl);
+    if (!cad) {
+      const vpMot = new Mesh(new CylinderGeometry(0.36, 0.36, 1.05, 14), mats.andritzBlueDark);
+      vpMot.rotation.z = Math.PI / 2;
+      vpMot.position.set(-1.35, 0.72, vz);
+      vpGroup.add(vpMot);
+    }
   }
   addLinkCylinder(vpGroup, [0.35, 1.75, -0.95], [0.35, 1.75, 0.95], 0.14, 0.14, mats.stainless);
   addLinkCylinder(vpGroup, [0.35, 1.75, 0], [1.5, 2.75, 0], 0.15, 0.15, mats.stainless);
-  const vpSep = new Mesh(new CylinderGeometry(0.62, 0.62, 2.7, 18), mats.stainless);
-  vpSep.position.set(1.5, 1.55, 0);
+
+  // V-701 Dished-Head Filtrate Separator with 4 Legs + Level Sight Glass
+  const vpSep = new Mesh(new CylinderGeometry(0.62, 0.62, 2.2, 20), mats.stainless);
+  vpSep.position.set(1.5, 1.65, 0);
+  const vpTop = new Mesh(new SphereGeometry(0.62, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), mats.stainlessBright);
+  vpTop.scale.y = 0.42;
+  vpTop.position.set(1.5, 2.75, 0);
+  const vpBot = new Mesh(new SphereGeometry(0.62, 18, 10, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5), mats.stainlessDark);
+  vpBot.scale.y = 0.42;
+  vpBot.position.set(1.5, 0.55, 0);
+  for (let i = 0; i < 4; i++) {
+    const a = i * (Math.PI / 2) + Math.PI / 4;
+    const leg = new Mesh(new CylinderGeometry(0.055, 0.06, 0.72, 8), mats.structuralSteel);
+    leg.position.set(1.5 + Math.cos(a) * 0.50, 0.36, Math.sin(a) * 0.50);
+    vpGroup.add(leg);
+  }
   const vacTopY = ELEV.LIMEDRY_DECK + 1.55;
-  addLinkCylinder(vpGroup, [1.5, 2.85, 0], [1.5, vacTopY, 0], 0.18, 0.18, mats.stainless);
+  addLinkCylinder(vpGroup, [1.5, 2.95, 0], [1.5, vacTopY, 0], 0.18, 0.18, mats.stainless);
   addLinkCylinder(vpGroup, [1.5, vacTopY, 0], [POS.FL701.x - 2.72 - POS.VP701.x, vacTopY, 0], 0.18, 0.18, mats.stainless);
-  vpGroup.add(vpSep);
+  vpGroup.add(vpSep, vpTop, vpBot);
   root.add(vpGroup);
 
   if (cad) {
+    const yAxis = new Vector3(0, 1, 0);
     for (let d = 0; d < 8; d++) {
       const dx = POS.FL701.x - 2.15 + d * 0.61;
       for (const sz of [-1.25, 1.25]) {
@@ -61778,7 +61830,9 @@ function buildFilterAuxiliaries(mats, cad = null) {
     cad.addPRS('finnedMotor', mats.andritzBlueDark, [POS.FL701.x + 3.08, ELEV.LIMEDRY_DECK + 2.28, POS.FL701.z], [0, 0, 0], [0.92, 0.92, 0.92], 1);
     for (const vz of [-0.95, 0.95]) {
       cad.addPRS('finnedMotor', mats.andritzBlueDark, [POS.VP701.x - 1.35, 0.72, POS.VP701.z + vz], [0, 0, 0], [1.18, 1.18, 1.18], 1);
+      cad.addBoltedFlange(new Vector3(POS.VP701.x + 0.35, 1.45, POS.VP701.z + vz), yAxis, 0.14, mats, 8);
     }
+    cad.addBoltedFlange(new Vector3(POS.VP701.x + 1.5, 4.2, POS.VP701.z), yAxis, 0.20, mats, 8);
   }
 
   return {
@@ -61794,10 +61848,15 @@ function buildFilterAuxiliaries(mats, cad = null) {
   fdGroup.name = 'FD-701';
   fdGroup.position.set(POS.FD701.x, 0, POS.FD701.z);
 
-  // MF-701 Cutaway Cake Fluffer / Cage Mill
+  // MF-701 Cutaway Cake Fluffer / Cage Mill with Top Feed Hopper Transition + Belt Guard + Finned Drive Motor!
   const flufferGroup = new Group();
   flufferGroup.position.set(-1.4, ELEV.LIMEDRY_DECK + 0.65, -0.5);
   const mfShellPerm = new Mesh(new BoxGeometry(1.7, 1.5, 1.5), mats.andritzBlueDark);
+  const mfHopper = new Mesh(new CylinderGeometry(0.45, 0.72, 0.58, 4), mats.stainlessDark);
+  mfHopper.rotation.y = Math.PI / 4;
+  mfHopper.position.y = 1.02;
+  const mfGuard = new Mesh(new BoxGeometry(0.24, 0.92, 0.48), mats.safetyYellow);
+  mfGuard.position.set(-0.98, 0.05, 0.25);
   const mfCutPanel = new Mesh(new BoxGeometry(1.55, 1.32, 0.14), mats.andritzBlue);
   mfCutPanel.position.set(0, 0, -0.76);
   const mfRotor = new Group();
@@ -61809,13 +61868,20 @@ function buildFilterAuxiliaries(mats, cad = null) {
     pin.rotation.z = (p / 6) * Math.PI * 2;
     mfRotor.add(pin);
   }
-  flufferGroup.add(mfShellPerm, mfCutPanel, mfRotor);
+  flufferGroup.add(mfShellPerm, mfHopper, mfGuard, mfCutPanel, mfRotor);
   fdGroup.add(flufferGroup);
 
-  const riser = new Mesh(new CylinderGeometry(1.15, 1.25, 13.5, 22), mats.flueDuct);
+  // Refractory-Lined Vertical Flash Drying Riser Duct + Circumferential Stiffening Flanges!
+  const riser = new Mesh(new CylinderGeometry(1.15, 1.25, 13.5, 24), mats.flueDuct);
   riser.position.set(-1.2, 11.4, 0.0);
   riser.castShadow = true;
   fdGroup.add(riser);
+  for (const ry of [7.5, 11.2, 14.8, 17.5]) {
+    const ring = new Mesh(new TorusGeometry(1.26, 0.065, 8, 24), mats.stainlessDark);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(-1.2, ry, 0);
+    fdGroup.add(ring);
+  }
 
   const flashCutPanels = [mfCutPanel];
   const cycSpecs = [
@@ -61826,22 +61892,40 @@ function buildFilterAuxiliaries(mats, cad = null) {
     const cG = new Group();
     cG.position.set(cs.x, ELEV.FLASH_CYCLONE + 1.6, cs.z);
     const cutArc = Math.PI * 0.60;
-    const permB = new Mesh(new CylinderGeometry(cs.r, cs.r, cs.hCyl, 24, 1, true, cutArc / 2, Math.PI * 2 - cutArc), mats.flueDuct);
+    const permB = new Mesh(new CylinderGeometry(cs.r, cs.r, cs.hCyl, 26, 1, true, cutArc / 2, Math.PI * 2 - cutArc), mats.flueDuct);
     permB.castShadow = true;
     const cutB = new Mesh(new CylinderGeometry(cs.r, cs.r, cs.hCyl, 12, 1, true, -cutArc / 2, cutArc), mats.flueDuct);
     flashCutPanels.push(cutB);
 
+    // Circumferential cyclone stiffening bands + flanged top cover + rectangular tangential scroll inlet box!
+    const topCover = new Mesh(new CylinderGeometry(cs.r + 0.14, cs.r + 0.14, 0.16, 26), mats.stainlessDark);
+    topCover.position.y = cs.hCyl / 2 + 0.06;
+    const midBand = new Mesh(new CylinderGeometry(cs.r + 0.06, cs.r + 0.06, 0.12, 26, 1, true, cutArc / 2, Math.PI * 2 - cutArc), mats.stainlessDark);
+    midBand.position.y = 0;
+    const scrollBox = new Mesh(new BoxGeometry(1.55, 1.35, 0.92), mats.flueDuct);
+    scrollBox.position.set(-cs.r * 0.72, cs.hCyl * 0.22, 0.35);
+
     const vf = new Mesh(new CylinderGeometry(cs.r * 0.42, cs.r * 0.42, cs.hCyl * 0.85, 16), mats.stainlessBright);
     vf.position.y = 0.55;
-    const cone = new Mesh(new ConeGeometry(cs.r, cs.hCone, 24), mats.flueDuct);
+    const cone = new Mesh(new ConeGeometry(cs.r, cs.hCone, 26), mats.flueDuct);
     cone.rotation.x = Math.PI;
     cone.position.y = -(cs.hCyl / 2 + cs.hCone / 2);
-    const airlock = new Mesh(new BoxGeometry(0.82, 0.72, 0.82), mats.andritzBlue);
-    airlock.position.y = -(cs.hCyl / 2 + cs.hCone + 0.35);
+    const coneFlange = new Mesh(new TorusGeometry(cs.r + 0.05, 0.055, 8, 26), mats.stainlessDark);
+    coneFlange.rotation.x = Math.PI / 2;
+    coneFlange.position.y = -cs.hCyl / 2;
+
+    // Flanged Double-Flap Rotary Airlock (AL-701A/B) with upper/lower chambers
+    const airlock = new Mesh(new BoxGeometry(0.86, 0.88, 0.86), mats.andritzBlue);
+    airlock.position.y = -(cs.hCyl / 2 + cs.hCone + 0.40);
+    const alFlTop = new Mesh(new BoxGeometry(1.02, 0.08, 1.02), mats.stainlessDark);
+    alFlTop.position.y = -(cs.hCyl / 2 + cs.hCone);
+    const alFlBot = new Mesh(new BoxGeometry(1.02, 0.08, 1.02), mats.stainlessDark);
+    alFlBot.position.y = -(cs.hCyl / 2 + cs.hCone + 0.82);
+
     const topOutlet = new Mesh(new CylinderGeometry(cs.r * 0.42, cs.r * 0.42, 2.2, 16), mats.flueDuct);
     topOutlet.position.y = cs.hCyl / 2 + 1.1;
 
-    cG.add(permB, cutB, vf, cone, airlock, topOutlet);
+    cG.add(permB, cutB, topCover, midBand, scrollBox, vf, cone, coneFlange, airlock, alFlTop, alFlBot, topOutlet);
     fdGroup.add(cG);
   }
 
@@ -61856,7 +61940,7 @@ function buildFilterAuxiliaries(mats, cad = null) {
   addLinkCylinder(fdGroup, [1.5, ELEV.FLASH_CYCLONE + 5.3, -1.65], [2.75, ELEV.FLASH_CYCLONE + 5.3, 0], 0.85, 0.85, mats.flueDuct);
   addLinkCylinder(fdGroup, [2.75, ELEV.FLASH_CYCLONE + 5.3, 0], [2.75, 7.6, 0], 0.92, 0.92, mats.flueDuct);
   addLinkCylinder(fdGroup, [2.75, 7.6, 0], [espInX + 0.3, 7.6, 0], 0.98, 0.98, mats.flueDuct);
-  const espElbow = new Mesh(new SphereGeometry(0.98, 10, 10), mats.flueDuct);
+  const espElbow = new Mesh(new SphereGeometry(0.98, 12, 12), mats.flueDuct);
   espElbow.position.set(2.75, 7.6, 0);
   fdGroup.add(espElbow);
 
@@ -61869,6 +61953,7 @@ function buildFilterAuxiliaries(mats, cad = null) {
   fdGroup.add(fdSign);
 
   if (cad) {
+    cad.addPRS('finnedMotor', mats.andritzBlue, [POS.FD701.x - 2.65, ELEV.LIMEDRY_DECK + 0.65, POS.FD701.z - 0.15], [0, 0, 0], [0.88, 0.88, 0.88], 1);
     for (let ring = 0; ring < 5; ring++) {
       cad.addPRS('unitTorus', mats.stainlessBright, [POS.FD701.x - 2.3 + ring * 0.11, ELEV.KILN_AXIS_FEED + 0.5, POS.FD701.z], [0, Math.PI / 2, 0], [1.18, 1.18, 1.18], 1);
       cad.addPRS('unitTorus', mats.stainlessBright, [POS.FD701.x + 2.75, 12.2 + ring * 0.12, POS.FD701.z], [Math.PI / 2, 0, 0], [0.98, 0.98, 0.98], 1);
@@ -61893,7 +61978,7 @@ function buildFilterAuxiliaries(mats, cad = null) {
   const eW = 9.2, eH = 7.4, eD = 7.2, eBaseY = 2.8;
   const backWall = new Mesh(new BoxGeometry(eW, eH, 0.18), mats.flueDuct);
   backWall.position.set(0, eBaseY + eH / 2, -eD / 2);
-  const topRoof = new Mesh(new BoxGeometry(eW, 0.22, eD), mats.flueDuct);
+  const topRoof = new Mesh(new BoxGeometry(eW + 0.18, 0.24, eD + 0.18), mats.flueDuct);
   topRoof.position.set(0, eBaseY + eH, 0);
   const leftEnd = new Mesh(new BoxGeometry(0.18, eH, eD), mats.flueDuct);
   leftEnd.position.set(-eW / 2, eBaseY + eH / 2, 0);
@@ -61904,6 +61989,46 @@ function buildFilterAuxiliaries(mats, cad = null) {
   espSouthCut.castShadow = true;
   espGroup.add(backWall, topRoof, leftEnd, rightEnd, espSouthCut);
 
+  // External Vertical Buckstay Structural Stiffener Ribs on North, East & West walls + Tapered Inlet/Outlet Transition Plenums!
+  for (let bx = -3.8; bx <= 3.85; bx += 1.9) {
+    const ribN = new Mesh(new BoxGeometry(0.18, eH + 0.1, 0.24), mats.structuralSteel);
+    ribN.position.set(bx, eBaseY + eH / 2, -eD / 2 - 0.14);
+    backWall.add(new Object3D()); // keep structural rib attached to espGroup
+    espGroup.add(ribN);
+  }
+  // Tapered Pyramidal West Inlet & East Outlet Transition Plenums (realistic industrial ESP silhouette!)
+  const westPlenum = new Mesh(new CylinderGeometry(1.15, 3.6, 1.85, 4), mats.flueDuct);
+  westPlenum.rotation.z = Math.PI / 2;
+  westPlenum.rotation.x = Math.PI / 4;
+  westPlenum.position.set(-eW / 2 - 0.90, eBaseY + eH * 0.52, 0);
+  const eastPlenum = new Mesh(new CylinderGeometry(1.15, 3.6, 1.85, 4), mats.flueDuct);
+  eastPlenum.rotation.z = -Math.PI / 2;
+  eastPlenum.rotation.x = Math.PI / 4;
+  eastPlenum.position.set(eW / 2 + 0.90, eBaseY + eH * 0.36, 0);
+  espGroup.add(westPlenum, eastPlenum);
+
+  // Roof Perimeter Safety-Yellow Handrails around ESP Penthouse Deck!
+  const roofY = eBaseY + eH + 0.12;
+  for (const ry of [roofY + 0.55, roofY + 1.05]) {
+    const rN = new Mesh(new BoxGeometry(eW, 0.045, 0.045), mats.safetyYellow);
+    rN.position.set(0, ry, -eD / 2 + 0.08);
+    const rS = new Mesh(new BoxGeometry(eW, 0.045, 0.045), mats.safetyYellow);
+    rS.position.set(0, ry, eD / 2 - 0.08);
+    const rW = new Mesh(new BoxGeometry(0.045, 0.045, eD), mats.safetyYellow);
+    rW.position.set(-eW / 2 + 0.08, ry, 0);
+    const rE = new Mesh(new BoxGeometry(0.045, 0.045, eD), mats.safetyYellow);
+    rE.position.set(eW / 2 - 0.08, ry, 0);
+    espGroup.add(rN, rS, rW, rE);
+  }
+  for (const px of [-eW / 2 + 0.08, 0, eW / 2 - 0.08]) {
+    for (const pz of [-eD / 2 + 0.08, eD / 2 - 0.08]) {
+      const post = new Mesh(new BoxGeometry(0.05, 1.08, 0.05), mats.safetyYellow);
+      post.position.set(px, roofY + 0.54, pz);
+      espGroup.add(post);
+    }
+  }
+
+  // ESP-701 Cutaway Internals: Gas Distribution Screen + 2 Fields x 7 Collecting Plates + 6 Amber HV Electrode Frames!
   const distScreen = new Mesh(new BoxGeometry(0.10, eH - 0.8, eD - 0.8), mats.grating);
   distScreen.position.set(-eW / 2 + 0.65, eBaseY + eH / 2, 0);
   espGroup.add(distScreen);
@@ -61925,9 +62050,15 @@ function buildFilterAuxiliaries(mats, cad = null) {
     }
   }
 
+  // 2 HV Transformer-Rectifier Sets (TR-701A/B) with Oil Cooling Fins + HV Bushing Housings + Rapping Motors!
   for (const tx of [-2, 2.0]) {
     const tr = new Mesh(new BoxGeometry(1.9, 1.35, 1.65), mats.andritzBlue);
     tr.position.set(tx, eBaseY + eH + 0.72, 0);
+    for (let f = -0.65; f <= 0.66; f += 0.22) {
+      const fin = new Mesh(new BoxGeometry(0.04, 1.12, 1.84), mats.andritzBlueDark);
+      fin.position.set(tx + f, eBaseY + eH + 0.72, 0);
+      espGroup.add(fin);
+    }
     const rapMotor = new Mesh(new CylinderGeometry(0.24, 0.24, 0.85, 12), mats.safetyYellow);
     rapMotor.rotation.x = Math.PI / 2;
     rapMotor.position.set(tx, eBaseY + eH + 0.42, 2.1);
@@ -61962,32 +62093,61 @@ function buildFilterAuxiliaries(mats, cad = null) {
   espSign.rotation.y = Math.PI;
   backWall.add(espSign);
 
+  // Outlet Duct + Inlet Damper Box -> Detailed FN-701 Radial Scroll ID Fan (250 kW) -> 32 m Flue Gas Stack ST-701!
   const dxStack = POS.ST701.x - POS.ESP701.x;
   const outDuct = new Mesh(new CylinderGeometry(1.02, 1.02, dxStack - 3.8, 16), mats.flueDuct);
   outDuct.rotation.z = Math.PI / 2;
   outDuct.position.set(eW / 2 + (dxStack - 3.8) / 2 - 0.3, 2.8, 0);
-  const idFan = new Mesh(new CylinderGeometry(1.55, 1.55, 1.25, 22), mats.andritzBlue);
+  const fanPlinth = new Mesh(new BoxGeometry(3.2, 0.55, 3.6), mats.concreteDark);
+  fanPlinth.position.set(dxStack - 2.3, 0.275, -0.65);
+  const idFan = new Mesh(new CylinderGeometry(1.55, 1.55, 1.25, 24), mats.andritzBlue);
   idFan.rotation.x = Math.PI / 2;
   idFan.position.set(dxStack - 2.3, 2.0, 0);
   idFan.castShadow = true;
-  const fanMotor = new Mesh(new CylinderGeometry(0.50, 0.50, 1.35, 14), mats.andritzBlueDark);
-  fanMotor.rotation.x = Math.PI / 2;
-  fanMotor.position.set(dxStack - 2.3, 1.55, -1.65);
+  const fanVoluteOut = new Mesh(new BoxGeometry(1.65, 1.35, 1.18), mats.andritzBlueDark);
+  fanVoluteOut.position.set(dxStack - 1.05, 2.55, 0);
+  const fanPed = new Mesh(new BoxGeometry(0.62, 1.35, 0.95), mats.saddleBlue);
+  fanPed.position.set(dxStack - 2.3, 1.15, -1);
+  const fanGuard = new Mesh(new BoxGeometry(0.45, 0.45, 0.38), mats.safetyYellow);
+  fanGuard.position.set(dxStack - 2.3, 1.55, -1.15);
+  espGroup.add(outDuct, fanPlinth, idFan, fanVoluteOut, fanPed, fanGuard);
+  if (!cad) {
+    const fanMotor = new Mesh(new CylinderGeometry(0.50, 0.50, 1.35, 14), mats.andritzBlueDark);
+    fanMotor.rotation.x = Math.PI / 2;
+    fanMotor.position.set(dxStack - 2.3, 1.55, -1.85);
+    espGroup.add(fanMotor);
+  }
 
+  // 32 m Tall Lime Kiln Flue Gas Stack ST-701 with Bolted Base Ring, +17.5 m CEMS Grating Platform & Handrails, & Detailed CEMS Shelter!
   const stackH = 32.0;
+  const stackPlinth = new Mesh(new CylinderGeometry(2.05, 2.25, 0.55, 24), mats.concreteDark);
+  stackPlinth.position.set(dxStack, 0.275, 0);
+  const stackBaseFlange = new Mesh(new CylinderGeometry(1.78, 1.78, 0.14, 24), mats.stainlessDark);
+  stackBaseFlange.position.set(dxStack, 0.62, 0);
   const stack = new Mesh(new CylinderGeometry(1.08, 1.48, stackH, 24), mats.stainless);
-  stack.position.set(dxStack, stackH / 2, 0);
+  stack.position.set(dxStack, stackH / 2 + 0.5, 0);
   stack.castShadow = true;
   const bandRed = new Mesh(new CylinderGeometry(1.12, 1.16, 2.6, 22), mats.pumpRed);
   bandRed.position.set(dxStack, stackH - 3.2, 0);
   const bandWhite = new Mesh(new CylinderGeometry(1.16, 1.20, 2.6, 22), mats.couplingWhite);
   bandWhite.position.set(dxStack, stackH - 5.8, 0);
-  const sampRing = new Mesh(new TorusGeometry(1.85, 0.09, 8, 24), mats.safetyYellow);
-  sampRing.rotation.x = Math.PI / 2;
-  sampRing.position.set(dxStack, 17.5, 0);
+  // Real +17.5 m CEMS Sampling Grating Platform Ring + Safety Handrail!
+  const sampDeck = new Mesh(new CylinderGeometry(2.15, 2.15, 0.10, 24), mats.grating);
+  sampDeck.position.set(dxStack, 17.5, 0);
+  const sampRailTop = new Mesh(new TorusGeometry(2.12, 0.045, 8, 24), mats.safetyYellow);
+  sampRailTop.rotation.x = Math.PI / 2;
+  sampRailTop.position.set(dxStack, 18.55, 0);
+  const sampRailMid = new Mesh(new TorusGeometry(2.12, 0.032, 6, 24), mats.safetyYellow);
+  sampRailMid.rotation.x = Math.PI / 2;
+  sampRailMid.position.set(dxStack, 18.02, 0);
+  // CEMS Analyzer Shelter with Roof Overhang & Wall-Mounted AC Unit
   const cems = new Mesh(new BoxGeometry(2.6, 2.4, 2.2), mats.cabinetGrey);
   cems.position.set(dxStack + 2.4, 1.2, -1.8);
-  espGroup.add(outDuct, idFan, fanMotor, stack, bandRed, bandWhite, sampRing, cems);
+  const cemsRoof = new Mesh(new BoxGeometry(2.85, 0.14, 2.45), mats.stainlessDark);
+  cemsRoof.position.set(dxStack + 2.4, 2.45, -1.8);
+  const cemsAC = new Mesh(new BoxGeometry(0.45, 0.65, 0.72), mats.stainlessBright);
+  cemsAC.position.set(dxStack + 3.85, 1.45, -1.8);
+  espGroup.add(stackPlinth, stackBaseFlange, stack, bandRed, bandWhite, sampDeck, sampRailTop, sampRailMid, cems, cemsRoof, cemsAC);
 
   const PLUME_N = 20;
   const plumeIM = new InstancedMesh(new DodecahedronGeometry(0.75, 1), mats.steamPlume, PLUME_N);
@@ -61997,6 +62157,7 @@ function buildFilterAuxiliaries(mats, cad = null) {
   espGroup.add(plumeIM);
 
   if (cad) {
+    cad.addPRS('finnedMotor', mats.andritzBlueDark, [POS.ESP701.x + dxStack - 2.3, 1.55, POS.ESP701.z - 1.95], [0, Math.PI / 2, 0], [1.45, 1.45, 1.45], 1);
     for (const tx of [-2, 2.0]) {
       for (const tz of [-1.25, 1.25]) {
         cad.addPRS('unitCyl', mats.porcelainHV, [POS.ESP701.x + tx, 10.65, POS.ESP701.z + tz], [0, 0, 0], [0.18, 0.72, 0.18], 1);
@@ -62007,7 +62168,12 @@ function buildFilterAuxiliaries(mats, cad = null) {
     cad.addTube([POS.ST701.x + 2.4, 17.5, POS.ST701.z - 1.8], [POS.ST701.x + 2.4, 2.4, POS.ST701.z - 1.8], 0.045, mats.darkRubber, 1);
     for (let k = 0; k < 3; k++) {
       const a = (k / 3) * Math.PI * 2;
-      cad.addPRS('unitCyl', mats.estopRed, [POS.ST701.x + Math.cos(a) * 1.18, 31.85, POS.ST701.z + Math.sin(a) * 1.18], [0, 0, 0], [0.12, 0.28, 0.12], 1);
+      cad.addPRS('unitCyl', mats.estopRed, [POS.ST701.x + Math.cos(a) * 1.18, 32.25, POS.ST701.z + Math.sin(a) * 1.18], [0, 0, 0], [0.12, 0.28, 0.12], 1);
+    }
+    // 16 Stack base anchor bolts
+    for (let b = 0; b < 16; b++) {
+      const a = (b / 16) * Math.PI * 2;
+      cad.addPRS('hexBolt', mats.stainlessBright, [POS.ST701.x + Math.cos(a) * 1.66, 0.70, POS.ST701.z + Math.sin(a) * 1.66], [0, 0, 0], [0.024, 0.040, 0.024], 0);
     }
   }
 
@@ -62021,7 +62187,7 @@ function buildFilterAuxiliaries(mats, cad = null) {
         const sc = (0.55 + p.age * 2.5) * Math.sin(Math.min(1, p.age * 4) * Math.PI * 0.5) * (1 - p.age * 0.45);
         dummy.position.set(
           dxStack + p.age * 5.6 * p.driftX + Math.sin(time + p.phase) * 0.3,
-          stackH + 0.5 + p.age * 8.0,
+          stackH + 0.8 + p.age * 8.0,
           p.age * 2.0 * p.driftZ + Math.cos(time + p.phase) * 0.25
         );
         dummy.rotation.set(time * 0.2 + p.phase, p.phase, 0);

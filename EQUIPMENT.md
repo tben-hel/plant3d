@@ -5,7 +5,7 @@ Scale: `1 Three.js unit = 1.00 m`. All 19 equipment modules live in `src/equipme
 
 ---
 
-## Status Summary (13 / 19 Verified)
+## Status Summary (16 / 19 Verified)
 
 | # | Tag | Module | Status |
 |---|---|---|---|
@@ -22,9 +22,9 @@ Scale: `1 Three.js unit = 1.00 m`. All 19 equipment modules live in `src/equipme
 | 11 | `V-402A/B` | `src/equipment/v402_filter_auxiliaries.js` | [x] Verified |
 | 12 | `TK-501` | `src/equipment/tk501_white_liquor_tank.js` | [x] Verified |
 | 13 | `TK-601` | `src/equipment/tk601_lime_mud_tank.js` | [x] Verified |
-| 14 | `FL-701` | `src/equipment/fl701_limedry_filter.js` | [ ] Pending |
-| 15 | `FD-701` | `src/equipment/fd701_flash_dryer.js` | [ ] Pending |
-| 16 | `ESP-701` | `src/equipment/esp701_esp_stack.js` | [ ] Pending |
+| 14 | `FL-701` | `src/equipment/fl701_limedry_filter.js` | [x] Verified |
+| 15 | `FD-701` | `src/equipment/fd701_flash_dryer.js` | [x] Verified |
+| 16 | `ESP-701` | `src/equipment/esp701_esp_stack.js` | [x] Verified |
 | 17 | `KL-801` | `src/equipment/kl801_rotary_kiln.js` | [ ] Pending |
 | 18 | `FH-801` | `src/equipment/fh801_burner_crusher.js` | [ ] Pending |
 | 19 | `BN-901/902` | `src/equipment/bn901_lime_bins.js` | [ ] Pending |

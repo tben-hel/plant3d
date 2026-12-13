@@ -12,7 +12,7 @@ export function buildESP701EspAndStack(mats, cad = null) {
   const eW = 9.2, eH = 7.4, eD = 7.2, eBaseY = 2.8;
   const backWall = new THREE.Mesh(new THREE.BoxGeometry(eW, eH, 0.18), mats.flueDuct);
   backWall.position.set(0, eBaseY + eH / 2, -eD / 2);
-  const topRoof = new THREE.Mesh(new THREE.BoxGeometry(eW, 0.22, eD), mats.flueDuct);
+  const topRoof = new THREE.Mesh(new THREE.BoxGeometry(eW + 0.18, 0.24, eD + 0.18), mats.flueDuct);
   topRoof.position.set(0, eBaseY + eH, 0);
   const leftEnd = new THREE.Mesh(new THREE.BoxGeometry(0.18, eH, eD), mats.flueDuct);
   leftEnd.position.set(-eW / 2, eBaseY + eH / 2, 0);
@@ -23,6 +23,46 @@ export function buildESP701EspAndStack(mats, cad = null) {
   espSouthCut.castShadow = true;
   espGroup.add(backWall, topRoof, leftEnd, rightEnd, espSouthCut);
 
+  // External Vertical Buckstay Structural Stiffener Ribs on North, East & West walls + Tapered Inlet/Outlet Transition Plenums!
+  for (let bx = -3.8; bx <= 3.85; bx += 1.9) {
+    const ribN = new THREE.Mesh(new THREE.BoxGeometry(0.18, eH + 0.1, 0.24), mats.structuralSteel);
+    ribN.position.set(bx, eBaseY + eH / 2, -eD / 2 - 0.14);
+    backWall.add(new THREE.Object3D()); // keep structural rib attached to espGroup
+    espGroup.add(ribN);
+  }
+  // Tapered Pyramidal West Inlet & East Outlet Transition Plenums (realistic industrial ESP silhouette!)
+  const westPlenum = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 3.6, 1.85, 4), mats.flueDuct);
+  westPlenum.rotation.z = Math.PI / 2;
+  westPlenum.rotation.x = Math.PI / 4;
+  westPlenum.position.set(-eW / 2 - 0.90, eBaseY + eH * 0.52, 0);
+  const eastPlenum = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 3.6, 1.85, 4), mats.flueDuct);
+  eastPlenum.rotation.z = -Math.PI / 2;
+  eastPlenum.rotation.x = Math.PI / 4;
+  eastPlenum.position.set(eW / 2 + 0.90, eBaseY + eH * 0.36, 0);
+  espGroup.add(westPlenum, eastPlenum);
+
+  // Roof Perimeter Safety-Yellow Handrails around ESP Penthouse Deck!
+  const roofY = eBaseY + eH + 0.12;
+  for (const ry of [roofY + 0.55, roofY + 1.05]) {
+    const rN = new THREE.Mesh(new THREE.BoxGeometry(eW, 0.045, 0.045), mats.safetyYellow);
+    rN.position.set(0, ry, -eD / 2 + 0.08);
+    const rS = new THREE.Mesh(new THREE.BoxGeometry(eW, 0.045, 0.045), mats.safetyYellow);
+    rS.position.set(0, ry, eD / 2 - 0.08);
+    const rW = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.045, eD), mats.safetyYellow);
+    rW.position.set(-eW / 2 + 0.08, ry, 0);
+    const rE = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.045, eD), mats.safetyYellow);
+    rE.position.set(eW / 2 - 0.08, ry, 0);
+    espGroup.add(rN, rS, rW, rE);
+  }
+  for (const px of [-eW / 2 + 0.08, 0, eW / 2 - 0.08]) {
+    for (const pz of [-eD / 2 + 0.08, eD / 2 - 0.08]) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.08, 0.05), mats.safetyYellow);
+      post.position.set(px, roofY + 0.54, pz);
+      espGroup.add(post);
+    }
+  }
+
+  // ESP-701 Cutaway Internals: Gas Distribution Screen + 2 Fields x 7 Collecting Plates + 6 Amber HV Electrode Frames!
   const distScreen = new THREE.Mesh(new THREE.BoxGeometry(0.10, eH - 0.8, eD - 0.8), mats.grating);
   distScreen.position.set(-eW / 2 + 0.65, eBaseY + eH / 2, 0);
   espGroup.add(distScreen);
@@ -44,9 +84,15 @@ export function buildESP701EspAndStack(mats, cad = null) {
     }
   }
 
+  // 2 HV Transformer-Rectifier Sets (TR-701A/B) with Oil Cooling Fins + HV Bushing Housings + Rapping Motors!
   for (const tx of [-2.0, 2.0]) {
     const tr = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.35, 1.65), mats.andritzBlue);
     tr.position.set(tx, eBaseY + eH + 0.72, 0);
+    for (let f = -0.65; f <= 0.66; f += 0.22) {
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.12, 1.84), mats.andritzBlueDark);
+      fin.position.set(tx + f, eBaseY + eH + 0.72, 0);
+      espGroup.add(fin);
+    }
     const rapMotor = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.85, 12), mats.safetyYellow);
     rapMotor.rotation.x = Math.PI / 2;
     rapMotor.position.set(tx, eBaseY + eH + 0.42, 2.1);
@@ -81,32 +127,61 @@ export function buildESP701EspAndStack(mats, cad = null) {
   espSign.rotation.y = Math.PI;
   backWall.add(espSign);
 
+  // Outlet Duct + Inlet Damper Box -> Detailed FN-701 Radial Scroll ID Fan (250 kW) -> 32 m Flue Gas Stack ST-701!
   const dxStack = POS.ST701.x - POS.ESP701.x;
   const outDuct = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.02, dxStack - 3.8, 16), mats.flueDuct);
   outDuct.rotation.z = Math.PI / 2;
   outDuct.position.set(eW / 2 + (dxStack - 3.8) / 2 - 0.3, 2.8, 0);
-  const idFan = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.55, 1.25, 22), mats.andritzBlue);
+  const fanPlinth = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.55, 3.6), mats.concreteDark);
+  fanPlinth.position.set(dxStack - 2.3, 0.275, -0.65);
+  const idFan = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.55, 1.25, 24), mats.andritzBlue);
   idFan.rotation.x = Math.PI / 2;
   idFan.position.set(dxStack - 2.3, 2.0, 0);
   idFan.castShadow = true;
-  const fanMotor = new THREE.Mesh(new THREE.CylinderGeometry(0.50, 0.50, 1.35, 14), mats.andritzBlueDark);
-  fanMotor.rotation.x = Math.PI / 2;
-  fanMotor.position.set(dxStack - 2.3, 1.55, -1.65);
+  const fanVoluteOut = new THREE.Mesh(new THREE.BoxGeometry(1.65, 1.35, 1.18), mats.andritzBlueDark);
+  fanVoluteOut.position.set(dxStack - 1.05, 2.55, 0);
+  const fanPed = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.35, 0.95), mats.saddleBlue);
+  fanPed.position.set(dxStack - 2.3, 1.15, -1.0);
+  const fanGuard = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.38), mats.safetyYellow);
+  fanGuard.position.set(dxStack - 2.3, 1.55, -1.15);
+  espGroup.add(outDuct, fanPlinth, idFan, fanVoluteOut, fanPed, fanGuard);
+  if (!cad) {
+    const fanMotor = new THREE.Mesh(new THREE.CylinderGeometry(0.50, 0.50, 1.35, 14), mats.andritzBlueDark);
+    fanMotor.rotation.x = Math.PI / 2;
+    fanMotor.position.set(dxStack - 2.3, 1.55, -1.85);
+    espGroup.add(fanMotor);
+  }
 
+  // 32 m Tall Lime Kiln Flue Gas Stack ST-701 with Bolted Base Ring, +17.5 m CEMS Grating Platform & Handrails, & Detailed CEMS Shelter!
   const stackH = 32.0;
+  const stackPlinth = new THREE.Mesh(new THREE.CylinderGeometry(2.05, 2.25, 0.55, 24), mats.concreteDark);
+  stackPlinth.position.set(dxStack, 0.275, 0);
+  const stackBaseFlange = new THREE.Mesh(new THREE.CylinderGeometry(1.78, 1.78, 0.14, 24), mats.stainlessDark);
+  stackBaseFlange.position.set(dxStack, 0.62, 0);
   const stack = new THREE.Mesh(new THREE.CylinderGeometry(1.08, 1.48, stackH, 24), mats.stainless);
-  stack.position.set(dxStack, stackH / 2, 0);
+  stack.position.set(dxStack, stackH / 2 + 0.5, 0);
   stack.castShadow = true;
   const bandRed = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.16, 2.6, 22), mats.pumpRed);
   bandRed.position.set(dxStack, stackH - 3.2, 0);
   const bandWhite = new THREE.Mesh(new THREE.CylinderGeometry(1.16, 1.20, 2.6, 22), mats.couplingWhite);
   bandWhite.position.set(dxStack, stackH - 5.8, 0);
-  const sampRing = new THREE.Mesh(new THREE.TorusGeometry(1.85, 0.09, 8, 24), mats.safetyYellow);
-  sampRing.rotation.x = Math.PI / 2;
-  sampRing.position.set(dxStack, 17.5, 0);
+  // Real +17.5 m CEMS Sampling Grating Platform Ring + Safety Handrail!
+  const sampDeck = new THREE.Mesh(new THREE.CylinderGeometry(2.15, 2.15, 0.10, 24), mats.grating);
+  sampDeck.position.set(dxStack, 17.5, 0);
+  const sampRailTop = new THREE.Mesh(new THREE.TorusGeometry(2.12, 0.045, 8, 24), mats.safetyYellow);
+  sampRailTop.rotation.x = Math.PI / 2;
+  sampRailTop.position.set(dxStack, 18.55, 0);
+  const sampRailMid = new THREE.Mesh(new THREE.TorusGeometry(2.12, 0.032, 6, 24), mats.safetyYellow);
+  sampRailMid.rotation.x = Math.PI / 2;
+  sampRailMid.position.set(dxStack, 18.02, 0);
+  // CEMS Analyzer Shelter with Roof Overhang & Wall-Mounted AC Unit
   const cems = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.4, 2.2), mats.cabinetGrey);
   cems.position.set(dxStack + 2.4, 1.2, -1.8);
-  espGroup.add(outDuct, idFan, fanMotor, stack, bandRed, bandWhite, sampRing, cems);
+  const cemsRoof = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.14, 2.45), mats.stainlessDark);
+  cemsRoof.position.set(dxStack + 2.4, 2.45, -1.8);
+  const cemsAC = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.65, 0.72), mats.stainlessBright);
+  cemsAC.position.set(dxStack + 3.85, 1.45, -1.8);
+  espGroup.add(stackPlinth, stackBaseFlange, stack, bandRed, bandWhite, sampDeck, sampRailTop, sampRailMid, cems, cemsRoof, cemsAC);
 
   const PLUME_N = 20;
   const plumeIM = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.75, 1), mats.steamPlume, PLUME_N);
@@ -116,6 +191,7 @@ export function buildESP701EspAndStack(mats, cad = null) {
   espGroup.add(plumeIM);
 
   if (cad) {
+    cad.addPRS('finnedMotor', mats.andritzBlueDark, [POS.ESP701.x + dxStack - 2.3, 1.55, POS.ESP701.z - 1.95], [0, Math.PI / 2, 0], [1.45, 1.45, 1.45], 1);
     for (const tx of [-2.0, 2.0]) {
       for (const tz of [-1.25, 1.25]) {
         cad.addPRS('unitCyl', mats.porcelainHV, [POS.ESP701.x + tx, 10.65, POS.ESP701.z + tz], [0, 0, 0], [0.18, 0.72, 0.18], 1);
@@ -126,7 +202,12 @@ export function buildESP701EspAndStack(mats, cad = null) {
     cad.addTube([POS.ST701.x + 2.4, 17.5, POS.ST701.z - 1.8], [POS.ST701.x + 2.4, 2.4, POS.ST701.z - 1.8], 0.045, mats.darkRubber, 1);
     for (let k = 0; k < 3; k++) {
       const a = (k / 3) * Math.PI * 2;
-      cad.addPRS('unitCyl', mats.estopRed, [POS.ST701.x + Math.cos(a) * 1.18, 31.85, POS.ST701.z + Math.sin(a) * 1.18], [0, 0, 0], [0.12, 0.28, 0.12], 1);
+      cad.addPRS('unitCyl', mats.estopRed, [POS.ST701.x + Math.cos(a) * 1.18, 32.25, POS.ST701.z + Math.sin(a) * 1.18], [0, 0, 0], [0.12, 0.28, 0.12], 1);
+    }
+    // 16 Stack base anchor bolts
+    for (let b = 0; b < 16; b++) {
+      const a = (b / 16) * Math.PI * 2;
+      cad.addPRS('hexBolt', mats.stainlessBright, [POS.ST701.x + Math.cos(a) * 1.66, 0.70, POS.ST701.z + Math.sin(a) * 1.66], [0, 0, 0], [0.024, 0.040, 0.024], 0);
     }
   }
 
@@ -140,7 +221,7 @@ export function buildESP701EspAndStack(mats, cad = null) {
         const sc = (0.55 + p.age * 2.5) * Math.sin(Math.min(1, p.age * 4) * Math.PI * 0.5) * (1 - p.age * 0.45);
         dummy.position.set(
           dxStack + p.age * 5.6 * p.driftX + Math.sin(time + p.phase) * 0.3,
-          stackH + 0.5 + p.age * 8.0,
+          stackH + 0.8 + p.age * 8.0,
           p.age * 2.0 * p.driftZ + Math.cos(time + p.phase) * 0.25
         );
         dummy.rotation.set(time * 0.2 + p.phase, p.phase, 0);

@@ -8,10 +8,15 @@ export function buildFD701FlashDryer(mats, cad = null) {
   fdGroup.name = 'FD-701';
   fdGroup.position.set(POS.FD701.x, 0, POS.FD701.z);
 
-  // MF-701 Cutaway Cake Fluffer / Cage Mill
+  // MF-701 Cutaway Cake Fluffer / Cage Mill with Top Feed Hopper Transition + Belt Guard + Finned Drive Motor!
   const flufferGroup = new THREE.Group();
   flufferGroup.position.set(-1.4, ELEV.LIMEDRY_DECK + 0.65, -0.5);
   const mfShellPerm = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.5, 1.5), mats.andritzBlueDark);
+  const mfHopper = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.72, 0.58, 4), mats.stainlessDark);
+  mfHopper.rotation.y = Math.PI / 4;
+  mfHopper.position.y = 1.02;
+  const mfGuard = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.92, 0.48), mats.safetyYellow);
+  mfGuard.position.set(-0.98, 0.05, 0.25);
   const mfCutPanel = new THREE.Mesh(new THREE.BoxGeometry(1.55, 1.32, 0.14), mats.andritzBlue);
   mfCutPanel.position.set(0, 0, -0.76);
   const mfRotor = new THREE.Group();
@@ -23,13 +28,20 @@ export function buildFD701FlashDryer(mats, cad = null) {
     pin.rotation.z = (p / 6) * Math.PI * 2;
     mfRotor.add(pin);
   }
-  flufferGroup.add(mfShellPerm, mfCutPanel, mfRotor);
+  flufferGroup.add(mfShellPerm, mfHopper, mfGuard, mfCutPanel, mfRotor);
   fdGroup.add(flufferGroup);
 
-  const riser = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.25, 13.5, 22), mats.flueDuct);
+  // Refractory-Lined Vertical Flash Drying Riser Duct + Circumferential Stiffening Flanges!
+  const riser = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.25, 13.5, 24), mats.flueDuct);
   riser.position.set(-1.2, 11.4, 0.0);
   riser.castShadow = true;
   fdGroup.add(riser);
+  for (const ry of [7.5, 11.2, 14.8, 17.5]) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.26, 0.065, 8, 24), mats.stainlessDark);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(-1.2, ry, 0);
+    fdGroup.add(ring);
+  }
 
   const flashCutPanels = [mfCutPanel];
   const cycSpecs = [
@@ -40,22 +52,40 @@ export function buildFD701FlashDryer(mats, cad = null) {
     const cG = new THREE.Group();
     cG.position.set(cs.x, ELEV.FLASH_CYCLONE + 1.6, cs.z);
     const cutArc = Math.PI * 0.60;
-    const permB = new THREE.Mesh(new THREE.CylinderGeometry(cs.r, cs.r, cs.hCyl, 24, 1, true, cutArc / 2, Math.PI * 2 - cutArc), mats.flueDuct);
+    const permB = new THREE.Mesh(new THREE.CylinderGeometry(cs.r, cs.r, cs.hCyl, 26, 1, true, cutArc / 2, Math.PI * 2 - cutArc), mats.flueDuct);
     permB.castShadow = true;
     const cutB = new THREE.Mesh(new THREE.CylinderGeometry(cs.r, cs.r, cs.hCyl, 12, 1, true, -cutArc / 2, cutArc), mats.flueDuct);
     flashCutPanels.push(cutB);
 
+    // Circumferential cyclone stiffening bands + flanged top cover + rectangular tangential scroll inlet box!
+    const topCover = new THREE.Mesh(new THREE.CylinderGeometry(cs.r + 0.14, cs.r + 0.14, 0.16, 26), mats.stainlessDark);
+    topCover.position.y = cs.hCyl / 2 + 0.06;
+    const midBand = new THREE.Mesh(new THREE.CylinderGeometry(cs.r + 0.06, cs.r + 0.06, 0.12, 26, 1, true, cutArc / 2, Math.PI * 2 - cutArc), mats.stainlessDark);
+    midBand.position.y = 0;
+    const scrollBox = new THREE.Mesh(new THREE.BoxGeometry(1.55, 1.35, 0.92), mats.flueDuct);
+    scrollBox.position.set(-cs.r * 0.72, cs.hCyl * 0.22, 0.35);
+
     const vf = new THREE.Mesh(new THREE.CylinderGeometry(cs.r * 0.42, cs.r * 0.42, cs.hCyl * 0.85, 16), mats.stainlessBright);
     vf.position.y = 0.55;
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(cs.r, cs.hCone, 24), mats.flueDuct);
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(cs.r, cs.hCone, 26), mats.flueDuct);
     cone.rotation.x = Math.PI;
     cone.position.y = -(cs.hCyl / 2 + cs.hCone / 2);
-    const airlock = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.72, 0.82), mats.andritzBlue);
-    airlock.position.y = -(cs.hCyl / 2 + cs.hCone + 0.35);
+    const coneFlange = new THREE.Mesh(new THREE.TorusGeometry(cs.r + 0.05, 0.055, 8, 26), mats.stainlessDark);
+    coneFlange.rotation.x = Math.PI / 2;
+    coneFlange.position.y = -cs.hCyl / 2;
+
+    // Flanged Double-Flap Rotary Airlock (AL-701A/B) with upper/lower chambers
+    const airlock = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.88, 0.86), mats.andritzBlue);
+    airlock.position.y = -(cs.hCyl / 2 + cs.hCone + 0.40);
+    const alFlTop = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.08, 1.02), mats.stainlessDark);
+    alFlTop.position.y = -(cs.hCyl / 2 + cs.hCone);
+    const alFlBot = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.08, 1.02), mats.stainlessDark);
+    alFlBot.position.y = -(cs.hCyl / 2 + cs.hCone + 0.82);
+
     const topOutlet = new THREE.Mesh(new THREE.CylinderGeometry(cs.r * 0.42, cs.r * 0.42, 2.2, 16), mats.flueDuct);
     topOutlet.position.y = cs.hCyl / 2 + 1.1;
 
-    cG.add(permB, cutB, vf, cone, airlock, topOutlet);
+    cG.add(permB, cutB, topCover, midBand, scrollBox, vf, cone, coneFlange, airlock, alFlTop, alFlBot, topOutlet);
     fdGroup.add(cG);
   }
 
@@ -70,7 +100,7 @@ export function buildFD701FlashDryer(mats, cad = null) {
   addLinkCylinder(fdGroup, [1.5, ELEV.FLASH_CYCLONE + 5.3, -1.65], [2.75, ELEV.FLASH_CYCLONE + 5.3, 0], 0.85, 0.85, mats.flueDuct);
   addLinkCylinder(fdGroup, [2.75, ELEV.FLASH_CYCLONE + 5.3, 0], [2.75, 7.6, 0], 0.92, 0.92, mats.flueDuct);
   addLinkCylinder(fdGroup, [2.75, 7.6, 0], [espInX + 0.3, 7.6, 0], 0.98, 0.98, mats.flueDuct);
-  const espElbow = new THREE.Mesh(new THREE.SphereGeometry(0.98, 10, 10), mats.flueDuct);
+  const espElbow = new THREE.Mesh(new THREE.SphereGeometry(0.98, 12, 12), mats.flueDuct);
   espElbow.position.set(2.75, 7.6, 0);
   fdGroup.add(espElbow);
 
@@ -83,6 +113,7 @@ export function buildFD701FlashDryer(mats, cad = null) {
   fdGroup.add(fdSign);
 
   if (cad) {
+    cad.addPRS('finnedMotor', mats.andritzBlue, [POS.FD701.x - 2.65, ELEV.LIMEDRY_DECK + 0.65, POS.FD701.z - 0.15], [0, 0, 0], [0.88, 0.88, 0.88], 1);
     for (let ring = 0; ring < 5; ring++) {
       cad.addPRS('unitTorus', mats.stainlessBright, [POS.FD701.x - 2.3 + ring * 0.11, ELEV.KILN_AXIS_FEED + 0.5, POS.FD701.z], [0, Math.PI / 2, 0], [1.18, 1.18, 1.18], 1);
       cad.addPRS('unitTorus', mats.stainlessBright, [POS.FD701.x + 2.75, 12.2 + ring * 0.12, POS.FD701.z], [Math.PI / 2, 0, 0], [0.98, 0.98, 0.98], 1);
