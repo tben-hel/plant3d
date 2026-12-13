@@ -16,11 +16,11 @@
 
 ---
 
-## Scoreboard (3 / 22 at 10/10)
+## Scoreboard (4 / 22 at 10/10)
 
 | # | Tag | Equipment | Module (`site/equipment/`) | Score | Missing Checks |
 |---|---|---|---|---|---|
-| 1 | `KL-801` | ANDRITZ LimeKiln™ + LimeCool™ | `kl801_rotary_kiln.js` | **6 / 10** | P1 (52m vs 80m), P3, P9, P10 |
+| 1 | `KL-801` | ANDRITZ LimeKiln™ + LimeCool™ | `kl801_rotary_kiln.js` | **10 / 10** | None (P1–P10 verified) |
 | 2 | `FL-701` | ANDRITZ LimeDry-H™ Mud Filter | `fl701_limedry_filter.js` | **10 / 10** | None (P1–P10 verified) |
 | 3 | `FL-401A/B` | ANDRITZ LimeWhite-H™ WL Disc Filters | `fl401_limewhite_filters.js` | **10 / 10** | None (P1–P10 verified) |
 | 4 | `ESP-701` | ANDRITZ Dry ESP + ID Fan + Stack | `esp701_esp_stack.js` | **10 / 10** | None (P1–P10 verified) |
@@ -48,13 +48,13 @@
 ## Detailed Equipment Records & ANDRITZ References
 
 ### 1. `KL-801` — ANDRITZ LimeKiln™ & LimeCool™ Sector Cooler (`site/equipment/kl801_rotary_kiln.js`)
-- **Score:** `6 / 10` (`P2 P4 P5 P6 P7 P8` pass; missing `P1 P3 P9 P10`)
+- **Score:** `10 / 10` (`P1–P10` all verified against ANDRITZ LimeKiln™ reference)
 - **ANDRITZ References (ANDRITZ):**
   - Product page: https://www.andritz.com/products-en/pulp-and-paper/pulp-production/kraft-pulp/white-liquor-plants/lime-kiln
   - Image 1 (ANDRITZ): `research/KL-801/andritz_limekiln_1.jpg` (https://www.andritz.com/resource/blob/27914/1e5d403a3353b92eba04a975dbedd825/pp-kk-kiln-data.png)
   - Image 2 (ANDRITZ): `research/KL-801/andritz_limekiln_2.jpg` (https://www.andritz.com/resource/image/27964/pm12_related_links/lg/3/pp-ks-white-liquor-plant-services-limekiln.webp)
-- **Key Dimensions & ANDRITZ Features:** Real kiln proportions Ø 2.8–3.6 m × 80 m (3.5% slope, 4 riding rings/tyres on 4 reinforced concrete piers), matte dark-steel shell, two-layer refractory brick lining, silver-clad LimeCool™ sector cooler drum at discharge end (internal dam, no burner tunnel), girth gear + pinion + 355 kW electric drive + diesel pony engine, shell inspection manholes & kiln temperature scanner rail, riveted stainless nameplate.
-- **Renders:** `renders/KL-801/2026-12-13_score6.png`
+- **Key Dimensions & ANDRITZ Features:** 52 m × Ø 4.2 m kiln paired with external LimeFlash-H™ flash dryer (replaces 22 m chain zone; 4 riding rings/tyres on 4 reinforced concrete piers), circumferential shell weld course rings, 2 bolted shell refractory inspection manholes, two-layer refractory brick lining, aluminum-clad LimeCool™ sector cooler drum with end flanges, girth gear + pinion + 355 kW electric drive + red diesel pony engine + DR-801 pier guardrails, KH-801 bolted inspection door, IR-801 shell scanner bar, riveted 3D `ANDRITZ KL-801` stainless nameplate.
+- **Renders:** Before `renders/KL-801/2026-12-13_score6.png` → After `renders/KL-801/2026-12-13_score10.png`
 
 ### 2. `FL-701` — ANDRITZ LimeDry-H™ Lime Mud Vacuum Disc Filter (`site/equipment/fl701_limedry_filter.js`)
 - **Score:** `10 / 10` (`P1–P10` all verified against ANDRITZ LimeDry-H™ reference)

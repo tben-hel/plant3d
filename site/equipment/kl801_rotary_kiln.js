@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { ELEV, POS } from '../core/layout.js';
+import { addEquipmentNameplate } from './_shared.js';
 
 export function buildKL801RotaryKiln(mats, cad = null) {
   const root = new THREE.Group();
@@ -78,13 +79,37 @@ export function buildKL801RotaryKiln(mats, cad = null) {
     kilnRotor.add(tooth);
   }
 
-  // LC-801 10-Chamber LimeCool™ Sector Coolers
+  // Circumferential welded shell course rings + 2 bolted refractory inspection manholes along kiln shell
+  for (let cx = -kilnLen / 2 + 6; cx <= kilnLen / 2 - 4; cx += 6.0) {
+    const weldRing = new THREE.Mesh(
+      new THREE.CylinderGeometry(R + 0.035, R + 0.035, 0.12, 28, 1, true, Math.PI * 0.35, Math.PI * 1.50),
+      mats.stainlessDark
+    );
+    weldRing.rotation.z = Math.PI / 2;
+    weldRing.position.x = cx;
+    kilnAssembly.add(weldRing);
+  }
+  for (const mx of [-13.5, 12.0]) {
+    const mh = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.24, 14), mats.stainlessDark);
+    mh.position.set(mx, R + 0.06, 0);
+    const mhLid = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.06, 14), mats.stainlessBright);
+    mhLid.position.set(mx, R + 0.18, 0);
+    kilnRotor.add(mh, mhLid);
+  }
+
+  // LC-801 10-Chamber ANDRITZ LimeCool™ Sector Coolers with Aluminum Shroud & Ribbed End Flanges
   const coolerGroup = new THREE.Group();
-  coolerGroup.position.x = -kilnLen / 2 + 2.1;
-  const shroud = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.78, R + 0.78, 3.6, 26, 1, true), mats.stainless);
+  coolerGroup.position.x = -kilnLen / 2 + 2.3;
+  const shroud = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.82, R + 0.82, 4.0, 28, 1, true), mats.aluminumClad);
   shroud.rotation.z = Math.PI / 2;
   coolerGroup.add(shroud);
-  const sectorGeo = new THREE.CylinderGeometry(0.35, 0.35, 3.9, 10);
+  for (const fx of [-1.95, 0, 1.95]) {
+    const flRing = new THREE.Mesh(new THREE.TorusGeometry(R + 0.84, 0.075, 8, 28), mats.stainlessBright);
+    flRing.rotation.y = Math.PI / 2;
+    flRing.position.x = fx;
+    coolerGroup.add(flRing);
+  }
+  const sectorGeo = new THREE.CylinderGeometry(0.35, 0.35, 4.2, 10);
   sectorGeo.rotateZ(Math.PI / 2);
   for (let i = 0; i < 10; i++) {
     const a = (i / 10) * Math.PI * 2;
@@ -188,7 +213,7 @@ export function buildKL801RotaryKiln(mats, cad = null) {
   ponyExh.position.set(driveX - 1.55, 3.92, K.z + 3.6);
   const ponyCpl = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.34, 0.34), mats.safetyYellow);
   ponyCpl.position.set(driveX - 0.96, 2.86, K.z + 3.8);
-  // KH-801 Kiln Feed Hood with External Vertical Buckstay Stiffeners
+  // KH-801 Kiln Feed Hood with External Vertical Buckstay Stiffeners & Bolted Inspection Door
   const feedHood = new THREE.Mesh(new THREE.BoxGeometry(2.4, 5.0, 4.8), mats.flueDuct);
   feedHood.position.set(K.xFeed + 1.0, ELEV.KILN_AXIS_FEED + 0.2, K.z);
   feedHood.castShadow = true;
@@ -197,6 +222,39 @@ export function buildKL801RotaryKiln(mats, cad = null) {
     buck.position.set(K.xFeed + 1.0, ELEV.KILN_AXIS_FEED + 0.2, K.z + bz);
     root.add(buck);
   }
+  const khDoor = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.25, 0.10), mats.stainlessDark);
+  khDoor.position.set(K.xFeed + 1.0, ELEV.KILN_AXIS_FEED - 0.8, K.z + 2.44);
+  const khLatch = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.22, 0.12), mats.safetyYellow);
+  khLatch.position.set(K.xFeed + 1.38, ELEV.KILN_AXIS_FEED - 0.8, K.z + 2.48);
+  root.add(khDoor, khLatch);
+
+  // Safety-Yellow Perimeter Guardrails on DR-801 Main Drive Pier Platform
+  for (const ry of [2.95, 3.45]) {
+    const rS = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.04, 0.04), mats.safetyYellow);
+    rS.position.set(driveX, ry, K.z + 5.45);
+    const rW = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 3.3), mats.safetyYellow);
+    rW.position.set(driveX - 2.78, ry, K.z + 3.8);
+    const rE = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 3.3), mats.safetyYellow);
+    rE.position.set(driveX + 2.78, ry, K.z + 3.8);
+    root.add(rS, rW, rE);
+  }
+  for (const px of [-2.78, 0, 2.78]) {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.15, 0.05), mats.safetyYellow);
+    post.position.set(driveX + px, 2.92, K.z + 5.45);
+    root.add(post);
+  }
+
+  // Physical Riveted 3D ANDRITZ Stainless Nameplates on DR-801 Drive Pier & KH-801 Feed Hood
+  addEquipmentNameplate(root, {
+    tag: 'KL-801',
+    model: 'ANDRITZ LimeKiln™ + LimeCool™',
+    spec: '535 t/d CaO · 33.4 MW · 355 kW DR-801',
+    pos: [driveX, 1.45, K.z + 5.64],
+    rotY: 0,
+    width: 1.55,
+    height: 0.66,
+  }, mats);
+
   root.add(drivePier, drivePlate, mainGear, pinion, mainCpl, ponyDrive, ponyRad, ponyExh, ponyCpl, feedHood);
   if (!cad) {
     const mainMot = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.7, 16), mats.andritzBlueDark);
