@@ -411,19 +411,27 @@ export function createLimeWhiteHUnit(tag, posConfig, mats, cad = null) {
   jackMotor.rotation.x = 0.45;
   root.add(jackBox, jackMotor);
 
-  // --- 5. RIGHT END (+X): MAIN HELICAL-BEVEL GEARBOX + UPPER MOTOR + SCREW DRIVE ---
+  // --- 5. RIGHT END (+X): MAIN HELICAL-BEVEL GEARBOX + FINNED MOTOR + SAFETY-YELLOW BELT GUARD + SCREW DRIVE ---
   const gearbox = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.96, 0.80), mats.andritzBlue);
   gearbox.position.set(xHeadR + 0.85, 0.04, 0);
   gearbox.castShadow = true;
-  const mainMotor = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.30, 0.90, 16), mats.andritzBlueDark);
-  mainMotor.rotation.z = Math.PI / 2;
-  mainMotor.position.set(xHeadR + 0.80, 1.02, 0);
-  const beltGuard = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.25, 0.56), mats.cabinetGrey);
+  if (!cad) {
+    const mainMotor = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.30, 0.90, 16), mats.andritzBlueDark);
+    mainMotor.rotation.z = Math.PI / 2;
+    mainMotor.position.set(xHeadR + 0.80, 1.02, 0);
+    root.add(mainMotor);
+  }
+  const beltGuard = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.25, 0.56), mats.safetyYellow);
   beltGuard.position.set(xHeadR + 1.38, 0.52, 0);
   const screwDrive = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.82, 14), mats.andritzBlue);
   screwDrive.rotation.z = Math.PI / 2;
   screwDrive.position.set(halfL + 0.72, S.TROUGH_Y, S.TROUGH_Z);
-  root.add(gearbox, mainMotor, beltGuard, screwDrive);
+  for (const hx of [xHeadL - 0.12, xHeadR + 0.12]) {
+    const lug = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.028, 6, 12, Math.PI), mats.safetyYellow);
+    lug.position.set(hx, S.R_OUT + 0.06, 0);
+    root.add(lug);
+  }
+  root.add(gearbox, beltGuard, screwDrive);
 
   // --- 6. REAR LIGHT-BLUE LIME MILK FEED MANIFOLD & 2 BOTTOM AIR-AGITATOR HEADERS ---
   const feedManifold = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, S.L_CYL - 0.2, 14), mats.feedSkyBlue);

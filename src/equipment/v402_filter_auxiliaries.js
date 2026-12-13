@@ -16,9 +16,12 @@ function createVerticalVessel(tag, sub, pos, shellMat, accentMat, mats, opts = {
 
   for (let i = 0; i < 4; i++) {
     const a = i * (Math.PI / 2) + Math.PI / 4;
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, legH + 0.35, 8), mats.saddleBlue);
-    leg.position.set(Math.cos(a) * (R * 0.82), (legH + 0.35) / 2, Math.sin(a) * (R * 0.82));
-    g.add(leg);
+    const lx = Math.cos(a) * (R * 0.82), lz = Math.sin(a) * (R * 0.82);
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, legH + 0.35, 8), mats.saddleBlue);
+    leg.position.set(lx, (legH + 0.35) / 2, lz);
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.045, 0.24), mats.stainlessDark);
+    pad.position.set(lx, 0.022, lz);
+    g.add(leg, pad);
   }
 
   let cutPanel = null;
@@ -28,7 +31,7 @@ function createVerticalVessel(tag, sub, pos, shellMat, accentMat, mats, opts = {
     // Split vessel shell exposing cutaway internals facing +Z roadway!
     const cutArc = Math.PI * 0.65;
     const bodyPerm = new THREE.Mesh(
-      new THREE.CylinderGeometry(R, R, bodyH, 22, 1, true, cutArc / 2, Math.PI * 2 - cutArc),
+      new THREE.CylinderGeometry(R, R, bodyH, 24, 1, true, cutArc / 2, Math.PI * 2 - cutArc),
       shellMat
     );
     bodyPerm.position.y = bodyCenterY;
@@ -42,29 +45,36 @@ function createVerticalVessel(tag, sub, pos, shellMat, accentMat, mats, opts = {
     cutPanel.position.y = bodyCenterY;
     g.add(cutPanel);
 
-    // Internal fluid pool
-    const pool = new THREE.Mesh(
-      new THREE.CylinderGeometry(R - 0.10, R - 0.10, bodyH * 0.56, 18),
-      accentMat
-    );
+    const pool = new THREE.Mesh(new THREE.CylinderGeometry(R - 0.10, R - 0.10, bodyH * 0.56, 18), accentMat);
     pool.position.y = legH + R * 0.35 + bodyH * 0.28;
     g.add(pool);
 
     if (isCycloneSep) {
-      // WL Filtrate/Gas Cyclone Separator Internals: Central Vortex Finder Pipe + Tangential Deflector Baffle!
-      const vortexFinder = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.28, R * 0.28, bodyH * 0.62, 12), mats.stainlessBright);
+      // WL Filtrate/Gas Cyclone Separator Internals: Central Vortex Finder + Deflector + Wire-Mesh Demister Pad!
+      const vortexFinder = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.28, R * 0.28, bodyH * 0.62, 14), mats.stainlessBright);
       vortexFinder.position.y = legH + R * 0.35 + bodyH * 0.72;
       const deflector = new THREE.Mesh(new THREE.TorusGeometry(R * 0.68, 0.06, 8, 18), mats.stainlessDark);
       deflector.rotation.x = Math.PI / 2;
       deflector.position.y = bodyCenterY + 0.25;
-      g.add(vortexFinder, deflector);
+      const demister = new THREE.Mesh(new THREE.CylinderGeometry(R - 0.12, R - 0.12, 0.16, 18), mats.grating);
+      demister.position.y = legH + R * 0.35 + bodyH * 0.88;
+      g.add(vortexFinder, deflector, demister);
     }
 
     if (hasAgitator) {
-      // Lime Mud Repulper Internals: Spinning Stainless Shaft & 4-Blade Paddle Impeller!
-      const ag = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.72, 12), mats.andritzBlue);
-      ag.position.y = legH + H + 0.15;
-      g.add(ag);
+      // Lime Mud Repulper Internals: 4 Wall Baffles + Bridge-Mounted Helical Drive + Spinning Paddle Rotor!
+      for (let b = 0; b < 4; b++) {
+        const ba = b * (Math.PI / 2) + Math.PI / 4;
+        const baf = new THREE.Mesh(new THREE.BoxGeometry(0.14, bodyH * 0.80, 0.04), mats.stainlessDark);
+        baf.position.set(Math.sin(ba) * (R - 0.16), bodyCenterY, Math.cos(ba) * (R - 0.16));
+        baf.rotation.y = ba + Math.PI / 2;
+        g.add(baf);
+      }
+      const agBridge = new THREE.Mesh(new THREE.BoxGeometry(R * 2.15, 0.14, 0.32), mats.structuralSteel);
+      agBridge.position.y = legH + H - 0.10;
+      const ag = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.52, 0.42), mats.andritzBlue);
+      ag.position.y = legH + H + 0.22;
+      g.add(agBridge, ag);
       rotor = new THREE.Group();
       const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, bodyH + 0.4, 10), mats.stainlessBright);
       shaft.position.y = bodyCenterY + 0.15;
@@ -178,15 +188,25 @@ export function buildFilterAuxiliaries(mats, cad = null) {
 
   const v401 = createVerticalVessel('V-401', 'AIR RECEIVER', POS.V401, mats.andritzBlue, mats.pipeAir, mats);
   for (const bz of [-5.2, -8.2]) {
-    const blower = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.85, 0.72), mats.andritzBlueDark);
-    blower.position.set(POS.V401.x, 0.55, bz);
-    root.add(blower);
+    const bSkid = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.12, 0.86), mats.structuralSteel);
+    bSkid.position.set(POS.V401.x - 0.35, 0.06, bz);
+    const blower = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.62, 0.62), mats.andritzBlueDark);
+    blower.position.set(POS.V401.x + 0.08, 0.52, bz);
+    const silencer = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.85, 14), mats.stainlessDark);
+    silencer.position.set(POS.V401.x + 0.08, 1.24, bz);
+    const bGuard = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.54, 0.52), mats.safetyYellow);
+    bGuard.position.set(POS.V401.x - 0.34, 0.52, bz);
+    root.add(bSkid, blower, silencer, bGuard);
     if (cad) {
-      cad.addPRS('finnedMotor', mats.andritzBlue, [POS.V401.x - 0.85, 0.55, bz], [0, 0, 0], [0.85, 0.85, 0.85], 1);
+      cad.addPRS('finnedMotor', mats.andritzBlue, [POS.V401.x - 0.85, 0.52, bz], [0, 0, 0], [0.85, 0.85, 0.85], 1);
     }
   }
   if (cad) {
     cad.addPRS('pressureGauge', mats.brass, [POS.V401.x, POS.V401.h + 0.55, POS.V401.z + 0.4], [0, 0, 0], [0.95, 0.95, 0.95], 0);
+    cad.addPRS('controlValve', mats.safetyYellow, [POS.V401.x, POS.V401.h + 0.62, POS.V401.z - 0.32], [0, 0, 0], [0.55, 0.55, 0.55], 1);
+    for (const tp of [POS.TK404A, POS.TK404B]) {
+      cad.addPRS('finnedMotor', mats.andritzBlueDark, [tp.x + 0.55, 0.65 + tp.h + 0.25, tp.z], [0, 0, 0], [0.72, 0.72, 0.72], 1);
+    }
   }
 
   const tk402 = createVerticalVessel('TK-402', 'WASH WATER', POS.TK402, mats.stainless, mats.pipeWashWater, mats);

@@ -5,7 +5,7 @@ Scale: `1 Three.js unit = 1.00 m`. All 19 equipment modules live in `src/equipme
 
 ---
 
-## Status Summary (9 / 19 Verified)
+## Status Summary (13 / 19 Verified)
 
 | # | Tag | Module | Status |
 |---|---|---|---|
@@ -18,10 +18,10 @@ Scale: `1 Three.js unit = 1.00 m`. All 19 equipment modules live in `src/equipme
 | 7 | `BN-201` | `src/equipment/bn201_day_silo.js` | [x] Verified |
 | 8 | `SL-201` | `src/equipment/sl201_slaker_classifier.js` | [x] Verified |
 | 9 | `R-301..304` | `src/equipment/r301_causticizers.js` | [x] Verified |
-| 10 | `FL-401A/B` | `src/equipment/fl401_limewhite_filters.js` | [ ] Pending |
-| 11 | `V-402A/B` | `src/equipment/v402_filter_auxiliaries.js` | [ ] Pending |
-| 12 | `TK-501` | `src/equipment/tk501_white_liquor_tank.js` | [ ] Pending |
-| 13 | `TK-601` | `src/equipment/tk601_lime_mud_tank.js` | [ ] Pending |
+| 10 | `FL-401A/B` | `src/equipment/fl401_limewhite_filters.js` | [x] Verified |
+| 11 | `V-402A/B` | `src/equipment/v402_filter_auxiliaries.js` | [x] Verified |
+| 12 | `TK-501` | `src/equipment/tk501_white_liquor_tank.js` | [x] Verified |
+| 13 | `TK-601` | `src/equipment/tk601_lime_mud_tank.js` | [x] Verified |
 | 14 | `FL-701` | `src/equipment/fl701_limedry_filter.js` | [ ] Pending |
 | 15 | `FD-701` | `src/equipment/fd701_flash_dryer.js` | [ ] Pending |
 | 16 | `ESP-701` | `src/equipment/esp701_esp_stack.js` | [ ] Pending |
