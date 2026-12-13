@@ -1,0 +1,4 @@
+dist/
+shots/
+*.png
+node_modules/

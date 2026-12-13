@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kraft White Liquor Plant — Rev 6 Master CAD Twin (1–5 cm Precision)</title>
+  <link rel="icon" href="data:," />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js" async></script>
+  <style>
+    :root {
+      --background: #0f172a;
+      --foreground: #f1f5f9;
+      --card: #1e293b;
+      --border: #334155;
+      --primary: #0284c7;
+      --primary-foreground: #ffffff;
+      --muted-foreground: #94a3b8;
+      --accent: #334155;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    .hidden { display: none; }
+    html, body {
+      height: 100%;
+      height: 100dvh;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    #app-header {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 10px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      z-index: 30;
+    }
+    #app-workspace {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+    }
+    #app-main {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+    #viewport-stage {
+      flex: 1 1 auto;
+      min-height: 220px;
+      position: relative;
+      overflow: hidden;
+    }
+    #viewport {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    #sidebar {
+      display: none;
+      flex-direction: column;
+      width: 310px;
+      max-width: 88vw;
+      overflow-y: auto;
+      background: var(--card);
+      border-left: 1px solid var(--border);
+      z-index: 45;
+      position: absolute;
+      top: 0; right: 0; bottom: 0;
+    }
+    #sidebar.open { display: flex !important; }
+    @media (min-width: 1024px) {
+      #sidebar { display: flex !important; position: static; width: 320px; max-width: none; z-index: 30; }
+    }
+    canvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; }
+    button {
+      background: var(--background);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font: inherit;
+      cursor: pointer;
+    }
+    #app-header > div { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    #pfd-bar {
+      flex: 0 0 auto;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    #pfd-bar > div {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 4px;
+      min-width: max-content;
+    }
+    #pfd-bar .pfd-node {
+      flex: 0 0 auto;
+      text-align: left;
+      padding: 4px 8px;
+      font-size: 11px;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+    #webgl-error.hidden { display: none !important; }
+    #webgl-error:not(.hidden) {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; text-align: center; font-size: 13px;
+      background: rgba(15, 23, 42, 0.96); color: #f1f5f9;
+      z-index: 50;
+    }
+    .tag-pin {
+      position: absolute; top: 0; left: 0;
+      display: none; align-items: center; gap: 4px;
+      padding: 2px 7px; border-radius: 9999px;
+      font-size: 12px; font-weight: 700; font-family: ui-monospace, monospace;
+      background: rgba(15, 23, 42, 0.86); color: #f8fafc;
+      border: 1.5px solid #38bdf8;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.35);
+      cursor: pointer; user-select: none; white-space: nowrap;
+      z-index: 15; transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .tag-pin:hover, .tag-pin.active {
+      background: #0284c7; border-color: #ffffff; z-index: 22;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+
+  <!-- Top Industrial Command Bar -->
+  <header id="app-header" class="bg-[var(--card)] border-b border-[var(--border)]">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-7 h-7 rounded-md flex items-center justify-center font-bold text-xs shrink-0" style="background:#14569e;color:#fff;">R6</div>
+      <div class="min-w-0">
+        <div class="font-bold text-sm leading-tight truncate">Kraft White Liquor Plant · Rev 6 Master CAD (1–5 cm)</div>
+        <div class="hidden sm:block text-xs text-[var(--muted-foreground)] leading-tight truncate">LOD 350–400 · HEB/IPE Steel · Swept 1.5D Elbows · PN16 Bolts · Finned Motors · I&amp;C · Section Slicer · mm Measure</div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 flex-wrap text-xs">
+      <!-- Atmosphere Switcher -->
+      <div class="inline-flex rounded-lg p-0.5 bg-[var(--background)] border border-[var(--border)]">
+        <button data-atmo="daylight" class="atmo-btn px-2 py-1 rounded-md font-medium cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">Day</button>
+        <button data-atmo="golden" class="hidden sm:inline-block atmo-btn px-2 py-1 rounded-md font-medium cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Golden</button>
+        <button data-atmo="night" class="atmo-btn px-2 py-1 rounded-md font-medium cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Night</button>
+      </div>
+
+      <button id="btn-cinema" class="hidden md:inline-block px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer" title="Auto-piloted Follow-the-Molecule Process Tour">
+        ▶ Tour
+      </button>
+      <button id="btn-tags" class="px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer" title="Toggle Floating 3D ISO Equipment Tags">
+        Tags
+      </button>
+      <button id="btn-measure" class="px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer" title="2-Click 3D Millimeter Tape Measure">
+        📏 Measure
+      </button>
+      <button id="btn-cutall" class="px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer">
+        Cutaway
+      </button>
+      <button id="btn-walk" class="hidden md:inline-block px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer" title="Walk the +7.5 m Filter Floor with WASD">
+        Walk
+      </button>
+      <button id="btn-search" class="hidden sm:inline-block px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] font-mono cursor-pointer" title="Jump to ISO Tag (Ctrl+K)">
+        Ctrl+K
+      </button>
+      <button id="btn-play" class="px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer">
+        Pause
+      </button>
+      <button id="btn-sidebar" class="lg:hidden px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer">
+        DCS
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div id="app-workspace">
+
+    <!-- 3D Viewport + Overlays -->
+    <main id="app-main">
+      <div id="viewport-stage">
+        <div id="viewport"></div>
+        <noscript>
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;background:#0f172a;color:#f1f5f9;z-index:60;">
+            <div style="max-width:340px;padding:18px;border:1px solid #38bdf8;border-radius:12px;background:#1e293b;line-height:1.5;font-size:13px;">
+              <strong>3D Viewer Needs a Real Browser</strong><br/><br/>
+              Your phone opened this file in a basic file previewer that blocks JavaScript (such as iOS Files Quick Look or Android HTML Viewer).<br/><br/>
+              Tap <strong>Share / Open With → Safari or Chrome</strong> to view the interactive 3D factory.
+            </div>
+          </div>
+        </noscript>
+        <div id="webgl-error" class="hidden absolute inset-0 items-center justify-center p-4 text-center text-xs bg-[var(--background)] z-50"></div>
+        <div id="pins-layer" class="pointer-events-none absolute inset-0 overflow-hidden z-10"></div>
+
+        <!-- Equipment Inspector Card (z-40 strictly above floating 3D pins!) -->
+        <div id="equip-card" class="hidden absolute top-3 left-3 max-w-xs sm:max-w-sm bg-[var(--card)]/95 backdrop-blur border border-[var(--border)] rounded-xl p-3.5 shadow-xl max-h-[74vh] overflow-y-auto" style="z-index: 40;">
+          <div class="flex items-start justify-between gap-2 mb-1.5">
+            <div>
+              <span id="ec-area" class="inline-block px-2 py-0.5 rounded-full text-xs font-semibold mb-1" style="background:#14569e;color:#ffffff;"></span>
+              <h3 id="ec-title" class="text-sm font-bold leading-snug"></h3>
+            </div>
+            <button id="ec-close" class="px-2 py-0.5 rounded text-xs text-[var(--muted-foreground)] hover:bg-[var(--accent)] cursor-pointer">✕</button>
+          </div>
+          <p id="ec-desc" class="text-xs text-[var(--muted-foreground)] leading-relaxed mb-2"></p>
+          <ul id="ec-specs" class="space-y-1 text-xs mb-2"></ul>
+          <div id="ec-sub-wrap" class="hidden pt-2 border-t border-[var(--border)] mb-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)] mb-1">Sub-Equipment &amp; Internals</div>
+            <ul id="ec-children" class="space-y-0.5 text-xs text-[var(--muted-foreground)]"></ul>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[var(--border)] text-xs">
+            <button id="ec-cutaway" class="hidden px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer">Toggle Cutaway</button>
+            <button id="ec-wash" class="hidden px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer">Toggle Washdown</button>
+          </div>
+        </div>
+
+        <!-- Rev 6 3D Millimeter Tape Measure HUD -->
+        <div id="measure-hud" class="hidden absolute bottom-3 left-3 bg-[var(--card)]/95 backdrop-blur border border-cyan-500/70 rounded-xl px-3.5 py-2 shadow-xl text-xs" style="z-index: 42;">
+          <div class="flex items-center justify-between gap-3 mb-0.5">
+            <span class="font-bold text-cyan-400">📏 3D MILLIMETER TAPE MEASURE</span>
+            <button id="measure-clear" class="px-1.5 py-0.5 rounded border border-[var(--border)] hover:bg-[var(--accent)] cursor-pointer">Clear</button>
+          </div>
+          <div id="measure-text" class="font-mono text-[var(--foreground)]">Click any 2 points on equipment, pipes, or steelwork…</div>
+        </div>
+
+        <!-- Follow-the-Molecule Cinema Tour Subtitle Banner -->
+        <div id="cinema-banner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 max-w-xl w-[92%] bg-[var(--card)]/95 backdrop-blur border border-[var(--border)] rounded-xl px-4 py-2.5 shadow-xl text-xs" style="z-index: 38;">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-bold" style="color:#38bdf8;">FOLLOW THE MOLECULE · CLOSED LIME CYCLE TOUR</span>
+            <button id="cinema-stop" class="px-2 py-0.5 rounded border border-[var(--border)] hover:bg-[var(--accent)] cursor-pointer">Stop Tour</button>
+          </div>
+          <div id="cinema-text" class="text-[var(--foreground)] leading-snug"></div>
+        </div>
+
+        <!-- Controls Hint -->
+        <div id="hint-pill" class="hidden sm:block absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-[var(--card)]/85 backdrop-blur border border-[var(--border)] text-xs text-[var(--muted-foreground)] pointer-events-none z-15">
+          Drag: Orbit · Scroll: Zoom (to 65 cm!) · WASD: Move · 📏 Measure
+        </div>
+      </div>
+
+      <!-- Synchronized Live Mini-PFD Bar (Click any process unit to fly there in 3D!) -->
+      <div id="pfd-bar" class="shrink-0 bg-[var(--card)] border-t border-[var(--border)] px-2 py-1.5 overflow-x-auto no-scrollbar z-25">
+        <div class="flex items-center gap-1 min-w-max text-xs">
+          <button data-tag="TK-102" class="pfd-node px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] text-left cursor-pointer">
+            <div class="font-mono font-bold" style="color:#0284c7;">TK-102 WW</div>
+            <div id="pfd-tk102" class="font-mono text-[var(--muted-foreground)]">290 m³/h</div>
+          </button>
+          <button data-tag="XF-051A/B" class="pfd-node px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] text-left cursor-pointer">
+            <div class="font-mono font-bold" style="color:#0f766e;">XF-051 X-Filt</div>
+            <div id="pfd-xf" class="font-mono text-[var(--muted-foreground)]">12ppm · FILT</div>
+          </button>
+          <button data-tag="CF-051A" class="pfd-node px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] text-left cursor-pointer">
+            <div class="font-mono font-bold" style="color:#475569;">CF-051A/B 2Ph</div>
+            <div id="pfd-cf" class="font-mono text-[var(--muted-foreground)]">52%DS · 0.65%</div>
+          </button>
+          <span class="text-[var(--muted-foreground)]">→</span>
+          <button data-tag="TK-101" class="pfd-node px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] text-left cursor-pointer">
+            <div class="font-mono font-bold" style="color:#16a34a;">TK-101 GL</div>
+            <div id="pfd-tk101" class="font-mono text-[var(--muted-foreground)]">76% · 7.5k</div>
+          </button>
+          <span class="text-[var(--muted-foreground)]">→</span>
+          <button data-tag="SL-201" class="pfd-node px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] text-left cursor-pointer">
+            <div class="font-mono font-bold" style="color:#10b981;">SL-201 Slaker</div>
+            <div id="pfd-sl201" class="font-mono text-[var(--muted-foreground)]">102.4 °C</div>
+          </button>
+          <span class="text-[var(--muted-foreground)]">→</span>
+          <button data-tag="R-301" class="pfd-node px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] text-left cursor-pointer">
+            <div class="font-mono font-bold" style="color:#3b82f6;">R-301..304</div>
+            <div id="pfd-caust" class="font-mono text-[var(--muted-foreground)]">CE 82.6%</div>
+          </button>
+          <span class="text-[var(--muted-foreground)]">→</span>
+          <button data-tag="FL-401A" class="pfd-node px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] text-left cursor-pointer">
+            <div class="font-mono font-bold" style="color:#0284c7;">FL-401A/B</div>
+            <div id="pfd-fla" class="font-mono text-[var(--muted-foreground)]">FILT · 1.45</div>
+          </button>
+          <span class="text-[var(--muted-foreground)]">⇒</span>
+          <button data-tag="TK-501" class="pfd-node px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] text-left cursor-pointer">
+            <div class="font-mono font-bold" style="color:#d97706;">TK-501 WL</div>
+            <div id="pfd-tk501" class="font-mono text-[var(--muted-foreground)]">7.2k · 11ppm</div>
+          </button>
+          <button data-tag="TK-601" class="pfd-node px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] text-left cursor-pointer">
+            <div class="font-mono font-bold" style="color:#a16207;">TK-601 Mud</div>
+            <div id="pfd-tk601" class="font-mono text-[var(--muted-foreground)]">875t · 41%</div>
+          </button>
+          <span class="text-[var(--muted-foreground)]">→</span>
+          <button data-tag="FL-701" class="pfd-node px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] text-left cursor-pointer">
+            <div class="font-mono font-bold" style="color:#0369a1;">FL-701 Dry</div>
+            <div id="pfd-fl701" class="font-mono text-[var(--muted-foreground)]">83.5% DS</div>
+          </button>
+          <span class="text-[var(--muted-foreground)]">→</span>
+          <button data-tag="FD-701" class="pfd-node px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] text-left cursor-pointer">
+            <div class="font-mono font-bold" style="color:#ea580c;">FD-701 Flash</div>
+            <div id="pfd-fd701" class="font-mono text-[var(--muted-foreground)]">99% · 215°C</div>
+          </button>
+          <span class="text-[var(--muted-foreground)]">→</span>
+          <button data-tag="KL-801" class="pfd-node px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] text-left cursor-pointer">
+            <div class="font-mono font-bold" style="color:#dc2626;">KL-801 52m</div>
+            <div id="pfd-kl801" class="font-mono text-[var(--muted-foreground)]">1080°C · 33MW</div>
+          </button>
+          <span class="text-[var(--muted-foreground)]">→</span>
+          <button data-tag="BN-901" class="pfd-node px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] text-left cursor-pointer">
+            <div class="font-mono font-bold" style="color:#14569e;">BN-901 CaO ↺</div>
+            <div id="pfd-bn901" class="font-mono text-[var(--muted-foreground)]">535t · 88.5%</div>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Right DCS Control & Hierarchical Model Tree Sidebar -->
+    <aside id="sidebar" class="hidden lg:flex flex-col w-80 shrink-0 bg-[var(--card)] border-l border-[var(--border)] overflow-hidden z-30 absolute lg:static inset-y-0 right-0 shadow-2xl lg:shadow-none">
+      <!-- Sidebar Mode Switcher Tabs (Pinned Above Scroll Area) -->
+      <div class="shrink-0 bg-[var(--card)] border-b border-[var(--border)] px-3 pt-2.5 pb-2 flex items-center justify-between gap-2">
+        <div class="grid grid-cols-2 gap-1 flex-1 bg-[var(--background)] p-0.5 rounded-lg border border-[var(--border)] text-xs">
+          <button id="tab-dcs" class="sb-tab px-2 py-1 rounded-md font-semibold cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">DCS &amp; Views</button>
+          <button id="tab-tree" class="sb-tab px-2 py-1 rounded-md font-semibold cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Model Tree</button>
+        </div>
+        <button id="btn-close-sb" class="lg:hidden px-2 py-1 rounded text-xs hover:bg-[var(--accent)] cursor-pointer">✕</button>
+      </div>
+
+      <div class="flex-1 min-h-0 overflow-y-auto">
+      <!-- TAB 1: DCS Controls, Camera Presets & Live Mass/Energy KPIs -->
+      <div id="panel-dcs" class="p-3.5 space-y-4">
+        <section>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)] mb-2">Plant Camera Views</h2>
+          <div class="grid grid-cols-2 gap-1.5 text-xs">
+            <button data-preset="aerial" class="cam-btn px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer">Aerial Overview</button>
+            <button data-preset="rack" class="cam-btn px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer">Pipe Rack Spine</button>
+            <button data-preset="xfilter" class="cam-btn px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer">Area 050 · X-Filter</button>
+            <button data-preset="centrifuges" class="cam-btn px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer">Area 050 · 2-Ph Dregs</button>
+            <button data-preset="area100" class="cam-btn px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer">Area 100 · GL &amp; WW</button>
+            <button data-preset="slaker" class="cam-btn px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer">Area 200 · Slaker</button>
+            <button data-preset="caust" class="cam-btn px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer">Area 300 · Caust.</button>
+            <button data-preset="filters" class="cam-btn px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer">Area 400 · Filters</button>
+            <button data-preset="outTanks" class="cam-btn px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer">Area 500/600 Tanks</button>
+            <button data-preset="limedry" class="cam-btn px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer">Area 700 · Dry/Flash</button>
+            <button data-preset="kiln" class="cam-btn px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer">Area 800 · 52m Kiln</button>
+            <button data-preset="burner" class="cam-btn px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer">Area 800 · Burner</button>
+            <button data-preset="limebins" class="cam-btn px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer">Area 900 · Lime Bins</button>
+            <button data-preset="walkway" class="cam-btn px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer">+7.5 m Walkway</button>
+          </div>
+        </section>
+
+        <!-- Rev 6 Macro 1-5 cm Close-Up Inspection & Live CAD Tools -->
+        <section class="space-y-2.5 pt-3 border-t border-[var(--border)]">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-cyan-400">1–5 cm CAD Precision Tools</h2>
+            <span id="cad-stats-badge" class="font-mono text-[10px] text-[var(--muted-foreground)]">LOD 350–400</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5 text-xs">
+            <button data-preset="macroPump" class="cam-btn px-2 py-1 rounded-lg border border-cyan-500/40 bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer">🔍 Pump &amp; Seal</button>
+            <button data-preset="macroSlaker" class="cam-btn px-2 py-1 rounded-lg border border-cyan-500/40 bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer">🔍 Slaker Valve</button>
+            <button data-preset="macroE101" class="cam-btn px-2 py-1 rounded-lg border border-cyan-500/40 bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer">🔍 E-101 Tubes</button>
+            <button data-preset="macroDisc" class="cam-btn px-2 py-1 rounded-lg border border-cyan-500/40 bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer">🔍 Disc Nozzles</button>
+            <button data-preset="macroBurner" class="cam-btn col-span-2 px-2 py-1 rounded-lg border border-cyan-500/40 bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer">🔍 Burner Flex-Hoses &amp; Kiln Seal</button>
+          </div>
+
+          <div>
+            <div class="text-[11px] font-semibold text-[var(--muted-foreground)] mb-1">Detail Quality (LOD)</div>
+            <div class="grid grid-cols-3 gap-1 bg-[var(--background)] p-0.5 rounded-lg border border-[var(--border)] text-[11px]">
+              <button data-lod="ultra" class="lod-btn px-1.5 py-1 rounded font-medium cursor-pointer text-[var(--muted-foreground)]">Ultra 1cm</button>
+              <button data-lod="balanced" class="lod-btn px-1.5 py-1 rounded font-medium cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">Balanced</button>
+              <button data-lod="mobile" class="lod-btn px-1.5 py-1 rounded font-medium cursor-pointer text-[var(--muted-foreground)]">Mobile</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="font-semibold text-[var(--muted-foreground)]">Live 3D Section Slicer</span>
+              <span id="lbl-clip" class="font-mono text-cyan-400">OFF</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1 mb-1.5 text-[11px]">
+              <button data-clip="off" class="clip-btn px-1.5 py-1 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer">Off</button>
+              <button data-clip="x" class="clip-btn px-1.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] font-medium cursor-pointer">X Cut</button>
+              <button data-clip="y" class="clip-btn px-1.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] font-medium cursor-pointer">Y Cut</button>
+              <button data-clip="z" class="clip-btn px-1.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] font-medium cursor-pointer">Z Cut</button>
+            </div>
+            <input id="sl-clip" type="range" min="-56" max="58" step="0.25" value="20" disabled class="w-full accent-cyan-400 cursor-pointer opacity-50" />
+          </div>
+        </section>
+
+        <section class="space-y-3 pt-3 border-t border-[var(--border)]">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Live DCS Process Setpoints</h2>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span>Green Liquor Flow</span>
+              <span id="lbl-glflow" class="font-mono font-semibold">7,500 m³/d</span>
+            </div>
+            <input id="sl-glflow" type="range" min="3000" max="12000" step="250" value="7500" class="w-full accent-[var(--primary)] cursor-pointer" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span>CaO / Na₂CO₃ Dosing Ratio</span>
+              <span id="lbl-cao" class="font-mono font-semibold">1.00</span>
+            </div>
+            <input id="sl-cao" type="range" min="85" max="115" step="1" value="100" class="w-full accent-[var(--primary)] cursor-pointer" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span>E-101 Heater Outlet Temp</span>
+              <span id="lbl-temp" class="font-mono font-semibold">98.0 °C</span>
+            </div>
+            <input id="sl-temp" type="range" min="92" max="102" step="0.5" value="98" class="w-full accent-[var(--primary)] cursor-pointer" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span>Kiln Calcination Temp</span>
+              <span id="lbl-kilntemp" class="font-mono font-semibold">1,080 °C</span>
+            </div>
+            <input id="sl-kilntemp" type="range" min="950" max="1180" step="10" value="1080" class="w-full accent-[var(--primary)] cursor-pointer" />
+          </div>
+
+          <label class="flex items-center justify-between text-xs cursor-pointer">
+            <span>Auto ΔP Alternating Washdown</span>
+            <input id="chk-autowash" type="checkbox" checked class="accent-[var(--primary)] w-4 h-4 cursor-pointer" />
+          </label>
+
+          <div class="grid grid-cols-2 gap-1.5 text-xs">
+            <button id="btn-wash-a" class="px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer">Wash FL-401A</button>
+            <button id="btn-wash-b" class="px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer">Wash FL-401B</button>
+          </div>
+        </section>
+
+        <section class="pt-3 border-t border-[var(--border)]">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)] mb-2">Live Mass &amp; Energy Balance</h2>
+          <div class="grid grid-cols-2 gap-1.5 text-xs">
+            <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-[var(--muted-foreground)]">X-Filter GL SS</div>
+              <div id="kpi-glppm" class="font-mono font-bold text-sm">12.2 ppm</div>
+            </div>
+            <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-[var(--muted-foreground)]">2-Ph Dregs Cake</div>
+              <div id="kpi-dregs" class="font-mono font-bold text-sm">52.4% DS</div>
+            </div>
+            <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-[var(--muted-foreground)]">Causticizing Eff.</div>
+              <div id="kpi-ce" class="font-mono font-bold text-sm">82.6%</div>
+            </div>
+            <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-[var(--muted-foreground)]">Slaker Temp</div>
+              <div id="kpi-slt" class="font-mono font-bold text-sm">102.4 °C</div>
+            </div>
+            <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-[var(--muted-foreground)]">WL Clarity</div>
+              <div id="kpi-ppm" class="font-mono font-bold text-sm">11.4 ppm</div>
+            </div>
+            <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-[var(--muted-foreground)]">LimeDry-H Cake</div>
+              <div id="kpi-mudds" class="font-mono font-bold text-sm">83.5% DS</div>
+            </div>
+            <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-[var(--muted-foreground)]">Resid. CaCO₃</div>
+              <div id="kpi-resid" class="font-mono font-bold text-sm">2.1%</div>
+            </div>
+            <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-[var(--muted-foreground)]">Kiln Duty / CaO</div>
+              <div id="kpi-avail" class="font-mono font-bold text-sm">33.4MW · 535t</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="space-y-2 pt-3 border-t border-[var(--border)]">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">3D Visual Layers</h2>
+          <label class="flex items-center justify-between text-xs cursor-pointer">
+            <span>Animated Pipe Flow Beads</span>
+            <input id="chk-flows" type="checkbox" checked class="accent-[var(--primary)] w-4 h-4 cursor-pointer" />
+          </label>
+          <label class="flex items-center justify-between text-xs cursor-pointer">
+            <span>3D ISO Equipment Tags</span>
+            <input id="chk-tags" type="checkbox" class="accent-[var(--primary)] w-4 h-4 cursor-pointer" />
+          </label>
+          <label class="flex items-center justify-between text-xs cursor-pointer">
+            <span>Bridge Crane CR-401 Motion</span>
+            <input id="chk-crane" type="checkbox" checked class="accent-[var(--primary)] w-4 h-4 cursor-pointer" />
+          </label>
+        </section>
+
+        <section class="pt-3 border-t border-[var(--border)]">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)] mb-2">ISO Piping Color Key</h2>
+          <div class="grid grid-cols-2 gap-1.5 text-xs">
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm shrink-0" style="background:#15803d;"></span><span>DN300 Green Liq</span></div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm shrink-0" style="background:#d6d3c4;"></span><span>DN300 Lime Milk</span></div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm shrink-0" style="background:#d99b26;"></span><span>DN300 White Liq</span></div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm shrink-0" style="background:#b68c4a;"></span><span>DN150 Lime Mud</span></div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm shrink-0" style="background:#0ea5e9;"></span><span>DN250 Weak Wash</span></div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm shrink-0" style="background:#facc15;"></span><span>DN200 Fuel Gas</span></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 2: Interactive Hierarchical Equipment & Internals Model Tree -->
+      <div id="panel-tree" class="hidden p-3 space-y-2.5 text-xs">
+        <div class="text-[var(--muted-foreground)] leading-snug">
+          Click any equipment to fly there &amp; inspect specs. Use <span class="font-mono font-bold text-[var(--foreground)]">Cut</span> to toggle shell cutaways &amp; view internals.
+        </div>
+        <div id="model-tree-list" class="space-y-2"></div>
+      </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Ctrl+K Quick Tag Search Modal -->
+  <div id="search-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm items-start justify-center pt-16 px-4" style="z-index: 60;">
+    <div class="w-full max-w-md bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-2xl overflow-hidden">
+      <div class="p-3 border-b border-[var(--border)] flex items-center gap-2">
+        <input id="search-input" type="text" placeholder="Jump to ISO tag or equipment (e.g. ESP-701, KL-801, TK-102)..." class="w-full bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2 text-xs focus:outline-none" />
+        <button id="search-close" class="px-2 py-1 text-xs rounded hover:bg-[var(--accent)] cursor-pointer">Esc</button>
+      </div>
+      <div id="search-results" class="max-h-72 overflow-y-auto p-1.5 space-y-1 text-xs"></div>
+    </div>
+  </div>
+
+  <script>
+    window.__showFactoryError = function (msg) {
+      var errBox = document.getElementById('webgl-error');
+      if (!errBox) return;
+      errBox.classList.remove('hidden');
+      errBox.innerHTML = '<div style="max-width:340px;padding:16px;border:1px solid #38bdf8;border-radius:12px;background:#1e293b;color:#f1f5f9;"><strong>3D WebGL Preview Notice</strong><br/><br/>' + String(msg) + '<br/><br/>Open this file in Safari or Chrome on your phone (not inside a file quick-preview).</div>';
+    };
+    window.addEventListener('error', function (e) {
+      if (e && e.message && String(e.filename || '').indexOf('tailwindcss') === -1) {
+        window.__showFactoryError(e.message);
+      }
+    });
+  </script>
+
+  <!-- INLINE_FACTORY_BUNDLE -->
+
+  <script>
+    (function () {
+      if (!window.RecaustFactoryApp) {
+        window.__showFactoryError('3D engine failed to initialize in this browser.');
+        return;
+      }
+      const { initFactoryViewer, EQUIPMENT_CATALOG, MODEL_TREE } = window.RecaustFactoryApp;
+      const viewport = document.getElementById('viewport');
+      const pinsLayer = document.getElementById('pins-layer');
+      const equipCard = document.getElementById('equip-card');
+      const ecArea = document.getElementById('ec-area');
+      const ecTitle = document.getElementById('ec-title');
+      const ecDesc = document.getElementById('ec-desc');
+      const ecSpecs = document.getElementById('ec-specs');
+      const ecSubWrap = document.getElementById('ec-sub-wrap');
+      const ecChildren = document.getElementById('ec-children');
+      const ecCutaway = document.getElementById('ec-cutaway');
+      const ecWash = document.getElementById('ec-wash');
+      const cinemaBanner = document.getElementById('cinema-banner');
+      const cinemaText = document.getElementById('cinema-text');
+
+      const pinMap = {};
+      let activeTag = null;
+
+      function selectEquipment(tag) {
+        activeTag = tag;
+        Object.entries(pinMap).forEach(([k, el]) => el.classList.toggle('active', k === tag));
+        if (!tag) {
+          equipCard.classList.add('hidden');
+          return;
+        }
+        const item = viewer.focusTag(tag);
+        if (!item) return;
+        ecArea.textContent = `AREA ${item.area} · ${item.type}`;
+        ecTitle.textContent = `${item.tag} — ${item.name}`;
+        ecDesc.textContent = item.desc;
+        ecSpecs.innerHTML = item.specs.map(s => `<li class="flex items-center gap-1.5"><span style="color:#0284c7;">▸</span><span>${s}</span></li>`).join('');
+        if (item.children && item.children.length) {
+          ecSubWrap.classList.remove('hidden');
+          ecChildren.innerHTML = item.children.map(c => `<li class="flex items-start gap-1.5"><span>•</span><span>${c}</span></li>`).join('');
+        } else {
+          ecSubWrap.classList.add('hidden');
+        }
+        ecCutaway.classList.toggle('hidden', !item.cutawaySupported);
+        ecWash.classList.toggle('hidden', item.tag !== 'FL-401A' && item.tag !== 'FL-401B');
+        equipCard.classList.remove('hidden');
+      }
+
+      let viewer;
+      try {
+        viewer = initFactoryViewer(viewport, {
+          onContextLost() {
+            window.__showFactoryError('Mobile WebGL graphics context was reset due to device memory pressure. Tap Reload to restore.');
+          },
+          onCreatePins(list, outMap) {
+            list.forEach(tp => {
+              const btn = document.createElement('button');
+              btn.className = 'tag-pin pointer-events-auto';
+              btn.textContent = tp.tag;
+              btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                selectEquipment(tp.tag);
+              });
+              pinsLayer.appendChild(btn);
+              outMap[tp.tag] = btn;
+              pinMap[tp.tag] = btn;
+            });
+          },
+          onCinemaUpdate(stop) {
+            const btn = document.getElementById('btn-cinema');
+            if (stop) {
+              cinemaText.textContent = stop.caption;
+              cinemaBanner.classList.remove('hidden');
+              btn.className = 'hidden md:inline-block px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer';
+              btn.textContent = '■ Stop Tour';
+            } else {
+              cinemaBanner.classList.add('hidden');
+              btn.className = 'hidden md:inline-block px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer';
+              btn.textContent = '▶ Process Tour';
+            }
+          },
+          onTick(sim) {
+            document.getElementById('pfd-tk102').textContent = `${sim.weakWashFlow} m³/h`;
+            document.getElementById('pfd-xf').textContent = `${sim.glClarityPpm}ppm · ${sim.xfAMode === 'backpulse' || sim.xfBMode === 'backpulse' ? 'PULSE' : 'FILT'}`;
+            document.getElementById('pfd-cf').textContent = `${sim.dregsCakeDS.toFixed(0)}%DS · ${sim.dregsSodaLoss}%`;
+            document.getElementById('pfd-tk101').textContent = `${Math.round(sim.tk101Level * 100)}% · ${(sim.glFlow / 1000).toFixed(1)}k`;
+            document.getElementById('pfd-sl201').textContent = `${sim.slakerTemp.toFixed(1)} °C`;
+            document.getElementById('pfd-caust').textContent = `CE ${sim.caustEfficiency.toFixed(1)}%`;
+            document.getElementById('pfd-fla').textContent = `${sim.flA.mode === 'washdown' ? 'WASH' : 'FILT'} · ${sim.flA.dp.toFixed(2)}`;
+            document.getElementById('pfd-tk501').textContent = `${(sim.wlFlow / 1000).toFixed(1)}k · ${Math.round(sim.wlClarityPpm)}ppm`;
+            document.getElementById('pfd-tk601').textContent = `${sim.mudTonDay}t · ${sim.mudDrySolids.toFixed(0)}%`;
+            document.getElementById('pfd-fl701').textContent = `${sim.mudFilterDS.toFixed(1)}% DS`;
+            document.getElementById('pfd-fd701').textContent = `99% · ${sim.flashDryerExitT}°C`;
+            document.getElementById('pfd-kl801').textContent = `${sim.kilnTemp}°C · ${sim.kilnDutyMW}MW`;
+            document.getElementById('pfd-bn901').textContent = `${sim.reburnedCaOTonDay}t · ${sim.limeAvailability}%`;
+
+            document.getElementById('kpi-glppm').textContent = `${sim.glClarityPpm} ppm`;
+            document.getElementById('kpi-dregs').textContent = `${sim.dregsCakeDS}% DS`;
+            document.getElementById('kpi-ce').textContent = `${sim.caustEfficiency.toFixed(1)}%`;
+            document.getElementById('kpi-slt').textContent = `${sim.slakerTemp.toFixed(1)} °C`;
+            document.getElementById('kpi-ppm').textContent = `${sim.wlClarityPpm} ppm`;
+            document.getElementById('kpi-mudds').textContent = `${sim.mudFilterDS}% DS`;
+            document.getElementById('kpi-resid').textContent = `${sim.residualCaCO3}%`;
+            document.getElementById('kpi-avail').textContent = `${sim.kilnDutyMW}MW · ${sim.reburnedCaOTonDay}t`;
+
+            document.getElementById('btn-wash-a').textContent = sim.flA.mode === 'washdown' ? 'Stop Wash A' : 'Wash FL-401A';
+            document.getElementById('btn-wash-b').textContent = sim.flB.mode === 'washdown' ? 'Stop Wash B' : 'Wash FL-401B';
+          },
+          onMeasureUpdate(res) {
+            const hud = document.getElementById('measure-hud');
+            const txt = document.getElementById('measure-text');
+            if (!res) {
+              if (!viewer || !viewer.uiState.measureMode) hud.classList.add('hidden');
+              else txt.textContent = 'Click point A on any pipe, bolt, flange, or vessel…';
+              return;
+            }
+            hud.classList.remove('hidden');
+            if (!res.p2) {
+              txt.textContent = `Point A locked (${res.p1.x.toFixed(2)}, ${res.p1.y.toFixed(2)}, ${res.p1.z.toFixed(2)} m) — click Point B…`;
+            } else {
+              const mm = Math.round(res.distM * 1000);
+              const cm = (res.distM * 100).toFixed(1);
+              txt.innerHTML = `<strong class="text-yellow-300">${mm.toLocaleString()} mm</strong> (${cm} cm · ${res.distM.toFixed(3)} m) · ΔX ${Math.round(res.dx * 1000)} · ΔY ${Math.round(res.dy * 1000)} · ΔZ ${Math.round(res.dz * 1000)} mm`;
+            }
+          },
+        });
+      } catch (err) {
+        const errBox = document.getElementById('webgl-error');
+        errBox.classList.remove('hidden');
+        errBox.innerHTML = `<div style="max-width:340px;padding:16px;border:1px solid #475569;border-radius:12px;"><strong>3D WebGL Preview Unavailable</strong><br/><br/>${String(err && err.message ? err.message : err)}<br/><br/>If you opened this file in a basic file previewer, open it in Safari or Chrome instead.</div>`;
+        return;
+      }
+
+      window.__factoryViewer = viewer;
+      // Show live Rev 6 CAD instanced part count & draw calls badge!
+      if (viewer.cadStats) {
+        const sb = document.getElementById('cad-stats-badge');
+        if (sb) sb.textContent = `${viewer.cadStats.totalInstances.toLocaleString()} parts · ${viewer.cadStats.drawCalls} calls`;
+      }
+
+      // Rev 6 LOD Quality Switcher (Ultra 1cm / Balanced / Mobile)
+      const lodBtns = document.querySelectorAll('.lod-btn');
+      function syncLodButtons(mode) {
+        lodBtns.forEach(b => {
+          const on = b.dataset.lod === mode;
+          b.className = on
+            ? 'lod-btn px-1.5 py-1 rounded font-medium cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]'
+            : 'lod-btn px-1.5 py-1 rounded font-medium cursor-pointer text-[var(--muted-foreground)]';
+        });
+      }
+      syncLodButtons(viewer.uiState.lodMode);
+      lodBtns.forEach(b => b.addEventListener('click', () => {
+        viewer.setLodMode(b.dataset.lod);
+        syncLodButtons(b.dataset.lod);
+      }));
+
+      // Rev 6 Live 3D Section Slicer (Off / X / Y / Z + Slider)
+      const clipBtns = document.querySelectorAll('.clip-btn');
+      const slClip = document.getElementById('sl-clip');
+      const lblClip = document.getElementById('lbl-clip');
+      const clipRanges = { x: [-56, 58, 12], y: [0.2, 34, 10], z: [-22, 38, 12] };
+      clipBtns.forEach(b => b.addEventListener('click', () => {
+        const ax = b.dataset.clip;
+        clipBtns.forEach(x => {
+          const on = x.dataset.clip === ax;
+          x.className = on
+            ? 'clip-btn px-1.5 py-1 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer'
+            : 'clip-btn px-1.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] font-medium cursor-pointer';
+        });
+        if (ax === 'off') {
+          slClip.disabled = true;
+          slClip.classList.add('opacity-50');
+          lblClip.textContent = 'OFF';
+          viewer.setClipSlicer('off', 0);
+        } else {
+          const [mn, mx, def] = clipRanges[ax];
+          slClip.min = mn; slClip.max = mx; slClip.value = def;
+          slClip.disabled = false;
+          slClip.classList.remove('opacity-50');
+          lblClip.textContent = `${ax.toUpperCase()} = ${Number(def).toFixed(2)} m`;
+          viewer.setClipSlicer(ax, def);
+        }
+      }));
+      slClip.addEventListener('input', () => {
+        const v = Number(slClip.value);
+        lblClip.textContent = `${viewer.uiState.clipAxis.toUpperCase()} = ${v.toFixed(2)} m`;
+        viewer.setClipSlicer(viewer.uiState.clipAxis, v);
+      });
+
+      // Rev 6 2-Click 3D Millimeter Tape Measure Toggle & Clear
+      const btnMeasure = document.getElementById('btn-measure');
+      const measureHud = document.getElementById('measure-hud');
+      btnMeasure.addEventListener('click', () => {
+        const on = viewer.setMeasureMode(!viewer.uiState.measureMode);
+        btnMeasure.className = on
+          ? 'px-2 py-1 rounded-lg border border-cyan-400 bg-cyan-600 text-white font-medium cursor-pointer'
+          : 'px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer';
+        if (on) {
+          measureHud.classList.remove('hidden');
+          document.getElementById('measure-text').textContent = 'Click point A on any pipe, bolt, flange, or vessel…';
+        } else {
+          measureHud.classList.add('hidden');
+        }
+      });
+      document.getElementById('measure-clear').addEventListener('click', () => {
+        viewer.clearMeasure();
+        document.getElementById('measure-text').textContent = 'Click point A on any pipe, bolt, flange, or vessel…';
+      });
+
+      // Sidebar Tabs (DCS & Views <-> Hierarchical Model Tree)
+      const tabDcs = document.getElementById('tab-dcs');
+      const tabTree = document.getElementById('tab-tree');
+      const panelDcs = document.getElementById('panel-dcs');
+      const panelTree = document.getElementById('panel-tree');
+      function switchSidebarTab(which) {
+        const isDcs = which === 'dcs';
+        panelDcs.classList.toggle('hidden', !isDcs);
+        panelTree.classList.toggle('hidden', isDcs);
+        tabDcs.className = isDcs
+          ? 'sb-tab px-2 py-1 rounded-md font-semibold cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]'
+          : 'sb-tab px-2 py-1 rounded-md font-semibold cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+        tabTree.className = !isDcs
+          ? 'sb-tab px-2 py-1 rounded-md font-semibold cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]'
+          : 'sb-tab px-2 py-1 rounded-md font-semibold cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+      }
+      tabDcs.addEventListener('click', () => switchSidebarTab('dcs'));
+      tabTree.addEventListener('click', () => switchSidebarTab('tree'));
+
+      // Populate Interactive Hierarchical Model Tree (Area -> Main Equipment -> Sub-Equipment & Internals!)
+      const treeList = document.getElementById('model-tree-list');
+      const byTag = Object.fromEntries(EQUIPMENT_CATALOG.map(e => [e.tag, e]));
+      MODEL_TREE.forEach(group => {
+        const det = document.createElement('details');
+        det.open = true;
+        det.className = 'rounded-lg border border-[var(--border)] bg-[var(--background)] overflow-hidden';
+        const sum = document.createElement('summary');
+        sum.className = 'px-2.5 py-1.5 font-bold cursor-pointer select-none hover:bg-[var(--accent)]';
+        sum.textContent = group.title;
+        det.appendChild(sum);
+        const body = document.createElement('div');
+        body.className = 'px-2 pb-2 pt-1 space-y-1.5 border-t border-[var(--border)]';
+        group.tags.forEach(tag => {
+          const item = byTag[tag];
+          if (!item) return;
+          const row = document.createElement('div');
+          row.className = 'rounded-md border border-[var(--border)]/70 bg-[var(--card)] p-1.5';
+          const hdr = document.createElement('div');
+          hdr.className = 'flex items-center justify-between gap-1';
+          const focusBtn = document.createElement('button');
+          focusBtn.className = 'text-left font-medium hover:underline cursor-pointer truncate flex-1';
+          focusBtn.innerHTML = `<span class="font-mono font-bold" style="color:#3898f2;">${item.tag}</span> · ${item.name}`;
+          focusBtn.addEventListener('click', () => selectEquipment(item.tag));
+          hdr.appendChild(focusBtn);
+          if (item.cutawaySupported) {
+            const cutBtn = document.createElement('button');
+            const isOpen = !!viewer.uiState.cutawayMap[item.tag];
+            cutBtn.className = isOpen
+              ? 'px-1.5 py-0.5 rounded text-[10px] font-mono font-bold cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]'
+              : 'px-1.5 py-0.5 rounded text-[10px] font-mono font-bold cursor-pointer border border-[var(--border)] text-[var(--muted-foreground)]';
+            cutBtn.textContent = 'Cut';
+            cutBtn.title = 'Toggle cutaway shell to inspect internals';
+            cutBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const next = viewer.toggleUnitCutaway(item.tag);
+              cutBtn.className = next
+                ? 'px-1.5 py-0.5 rounded text-[10px] font-mono font-bold cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]'
+                : 'px-1.5 py-0.5 rounded text-[10px] font-mono font-bold cursor-pointer border border-[var(--border)] text-[var(--muted-foreground)]';
+            });
+            hdr.appendChild(cutBtn);
+          }
+          row.appendChild(hdr);
+          if (item.children && item.children.length) {
+            const ul = document.createElement('ul');
+            ul.className = 'mt-1 pl-2.5 space-y-0.5 text-[11px] text-[var(--muted-foreground)]';
+            item.children.forEach(c => {
+              const li = document.createElement('li');
+              li.textContent = `└ ${c}`;
+              ul.appendChild(li);
+            });
+            row.appendChild(ul);
+          }
+          body.appendChild(row);
+        });
+        det.appendChild(body);
+        treeList.appendChild(det);
+      });
+
+      // Atmosphere buttons
+      const atmoBtns = document.querySelectorAll('.atmo-btn');
+      atmoBtns.forEach(b => b.addEventListener('click', () => {
+        viewer.setAtmosphere(b.dataset.atmo);
+        atmoBtns.forEach(x => {
+          const act = x === b;
+          x.className = act
+            ? 'atmo-btn px-2 py-1 rounded-md font-medium cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]'
+            : 'atmo-btn px-2 py-1 rounded-md font-medium cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+        });
+      }));
+
+      // Top bar controls
+      document.getElementById('btn-cinema').addEventListener('click', () => viewer.toggleCinema());
+      document.getElementById('cinema-stop').addEventListener('click', () => { if (viewer.uiState.cinemaActive) viewer.toggleCinema(); });
+
+      const btnCutAll = document.getElementById('btn-cutall');
+      btnCutAll.addEventListener('click', () => {
+        const next = !viewer.uiState.cutawayAll;
+        viewer.setCutawayAll(next);
+        btnCutAll.className = next
+          ? 'px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer'
+          : 'px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer';
+      });
+
+      const btnWalk = document.getElementById('btn-walk');
+      btnWalk.addEventListener('click', () => {
+        const w = viewer.toggleWalkMode();
+        btnWalk.className = w
+          ? 'px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer'
+          : 'px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer';
+      });
+
+      const btnPlay = document.getElementById('btn-play');
+      btnPlay.addEventListener('click', () => {
+        const next = !viewer.uiState.playing;
+        viewer.setPlaying(next);
+        btnPlay.textContent = next ? 'Pause' : 'Play';
+      });
+
+      // Equipment card actions
+      document.getElementById('ec-close').addEventListener('click', () => selectEquipment(null));
+      ecCutaway.addEventListener('click', () => { if (activeTag) viewer.toggleUnitCutaway(activeTag); });
+      ecWash.addEventListener('click', () => {
+        if (activeTag === 'FL-401A') viewer.triggerWashdown('A');
+        else if (activeTag === 'FL-401B') viewer.triggerWashdown('B');
+      });
+
+      // Mini-PFD clicks & Camera Presets
+      document.querySelectorAll('.pfd-node').forEach(b => b.addEventListener('click', () => selectEquipment(b.dataset.tag)));
+      document.querySelectorAll('.cam-btn').forEach(b => b.addEventListener('click', () => viewer.focusPreset(b.dataset.preset)));
+
+      // DCS Sliders & Washdown Triggers
+      const slFlow = document.getElementById('sl-glflow');
+      slFlow.addEventListener('input', () => {
+        const v = Number(slFlow.value);
+        document.getElementById('lbl-glflow').textContent = `${v.toLocaleString()} m³/d`;
+        viewer.setProcessParam('glFlow', v);
+      });
+      const slCao = document.getElementById('sl-cao');
+      slCao.addEventListener('input', () => {
+        const v = Number(slCao.value) / 100;
+        document.getElementById('lbl-cao').textContent = v.toFixed(2);
+        viewer.setProcessParam('caoRatio', v);
+      });
+      const slTemp = document.getElementById('sl-temp');
+      slTemp.addEventListener('input', () => {
+        const v = Number(slTemp.value);
+        document.getElementById('lbl-temp').textContent = `${v.toFixed(1)} °C`;
+        viewer.setProcessParam('glTempOut', v);
+      });
+      const slKilnTemp = document.getElementById('sl-kilntemp');
+      slKilnTemp.addEventListener('input', () => {
+        const v = Number(slKilnTemp.value);
+        document.getElementById('lbl-kilntemp').textContent = `${v.toLocaleString()} °C`;
+        viewer.setProcessParam('kilnTemp', v);
+      });
+      document.getElementById('chk-autowash').addEventListener('change', (e) => viewer.setProcessParam('autoWashdown', e.target.checked));
+      document.getElementById('btn-wash-a').addEventListener('click', () => viewer.triggerWashdown('A'));
+      document.getElementById('btn-wash-b').addEventListener('click', () => viewer.triggerWashdown('B'));
+
+      // Layer Checkboxes + Header Tags Toggle (hidden by default so tags never block the 3D view!)
+      document.getElementById('chk-flows').addEventListener('change', (e) => viewer.setShowFlows(e.target.checked));
+      const chkTags = document.getElementById('chk-tags');
+      const btnTags = document.getElementById('btn-tags');
+      function syncTagsUI(on) {
+        chkTags.checked = on;
+        btnTags.className = on
+          ? 'px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer'
+          : 'px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] font-medium cursor-pointer';
+      }
+      syncTagsUI(false);
+      chkTags.addEventListener('change', (e) => {
+        viewer.setShowTags(e.target.checked);
+        syncTagsUI(e.target.checked);
+      });
+      btnTags.addEventListener('click', () => {
+        const next = !viewer.uiState.showTags;
+        viewer.setShowTags(next);
+        syncTagsUI(next);
+      });
+      document.getElementById('chk-crane').addEventListener('change', (e) => viewer.setCraneMotion(e.target.checked));
+
+      // Mobile Sidebar Drawer
+      const sidebar = document.getElementById('sidebar');
+      document.getElementById('btn-sidebar').addEventListener('click', () => {
+        sidebar.classList.toggle('open');
+        sidebar.classList.toggle('hidden');
+        sidebar.classList.toggle('flex');
+      });
+      document.getElementById('btn-close-sb').addEventListener('click', () => {
+        sidebar.classList.remove('open');
+        sidebar.classList.add('hidden');
+        sidebar.classList.remove('flex');
+      });
+
+      // Ctrl+K ISO Tag Search Modal
+      const searchModal = document.getElementById('search-modal');
+      const searchInput = document.getElementById('search-input');
+      const searchResults = document.getElementById('search-results');
+
+      function renderSearch(q) {
+        const needle = (q || '').trim().toLowerCase();
+        const matches = EQUIPMENT_CATALOG.filter(e =>
+          !needle || e.tag.toLowerCase().includes(needle) || e.name.toLowerCase().includes(needle) || e.area.includes(needle)
+        );
+        searchResults.innerHTML = '';
+        matches.forEach(e => {
+          const btn = document.createElement('button');
+          btn.className = 'w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--accent)] flex items-center justify-between gap-2 cursor-pointer';
+          btn.innerHTML = `<span><strong class="font-mono">${e.tag}</strong> · ${e.name}</span><span class="text-[var(--muted-foreground)]">Area ${e.area}</span>`;
+          btn.addEventListener('click', () => {
+            closeSearch();
+            selectEquipment(e.tag);
+          });
+          searchResults.appendChild(btn);
+        });
+      }
+      function openSearch() {
+        searchModal.classList.remove('hidden');
+        searchModal.classList.add('flex');
+        searchInput.value = '';
+        renderSearch('');
+        setTimeout(() => searchInput.focus(), 20);
+      }
+      function closeSearch() {
+        searchModal.classList.add('hidden');
+        searchModal.classList.remove('flex');
+      }
+      document.getElementById('btn-search').addEventListener('click', openSearch);
+      document.getElementById('search-close').addEventListener('click', closeSearch);
+      searchInput.addEventListener('input', () => renderSearch(searchInput.value));
+      searchModal.addEventListener('click', (e) => { if (e.target === searchModal) closeSearch(); });
+      window.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
+        if (e.key === 'Escape') closeSearch();
+      });
+    })();
+  </script>
+</body>
+</html>
