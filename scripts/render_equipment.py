@@ -8,16 +8,22 @@ Renders any single equipment tag or all 19 equipment modules from 3 deterministi
 Outputs individual PNGs AND a crisp 1920x540 labeled 3-panel contact sheet: shots/<tag>_3view.png
 """
 import argparse
+import datetime
+import functools
+import http.server
 import os
 import sys
+import threading
 import time
 from pathlib import Path
 from PIL import Image, ImageDraw
 from playwright.sync_api import sync_playwright
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-HTML_PATH = BASE_DIR / "site" / "index.html"
+SITE_DIR = BASE_DIR / "site"
+HTML_PATH = SITE_DIR / "index.html"
 SHOTS_DIR = BASE_DIR / "shots"
+RENDERS_DIR = BASE_DIR / "renders"
 
 # 3 deterministic inspection angles [hero, cutaway/side, detail] for every equipment module
 EQUIPMENT_VIEWS = {
@@ -173,7 +179,63 @@ EQUIPMENT_VIEWS = {
             ("CV-901 & BL-902",  [-10.5, 14.5, 29.0], [-18.5, 11.5,  20.5]),
         ],
     },
+    "PR-100": {
+        "cutaway": False,
+        "angles": [
+            ("Pipe Rack Spine",  [-35.0,  9.5,  6.0], [-10.0,  5.5,  -1.0]),
+            ("Rack Bents & Elb", [-12.0,  8.0,  4.5], [  4.0,  5.2,  -1.0]),
+            ("Valves & Headers", [ 12.0,  7.5,  5.0], [ 24.0,  4.5,  -2.0]),
+        ],
+    },
+    "ST-100": {
+        "cutaway": False,
+        "angles": [
+            ("Platforms Hero",   [-24.0, 16.5,  4.0], [-14.0,  9.5,  11.5]),
+            ("Stairs & Cages",   [  0.0, 14.0,  2.0], [  8.0,  8.5,  -7.5]),
+            ("Kiln & Dryer Deck",[ 36.0, 12.0,  4.0], [ 42.0,  6.5,  14.0]),
+        ],
+    },
+    "IC-100": {
+        "cutaway": False,
+        "angles": [
+            ("Instruments & DCS",[-18.0,  6.5,  2.0], [-10.0,  2.5,  -7.0]),
+            ("Safety Showers",   [ -6.0,  5.5, 16.0], [  2.0,  2.5,  10.8]),
+            ("Field Panels",     [ 18.0,  6.5,  4.0], [ 25.0,  2.5,  -6.0]),
+        ],
+    },
 }
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, format, *args):
+        pass
+
+
+def start_site_server():
+    handler = functools.partial(QuietHandler, directory=str(SITE_DIR))
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    port = httpd.server_address[1]
+    t = threading.Thread(target=httpd.serve_forever, daemon=True)
+    t.start()
+    return httpd, port
+
+
+def save_under_500kb(img, out_path):
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path, optimize=True)
+    if out_path.stat().st_size <= 495_000:
+        return out_path
+    # Quantize to 256-color palette PNG (keeps crisp CAD edges, stays ~220-380 KB)
+    q = img.quantize(colors=256, method=Image.Quantize.MEDIANCUT)
+    q.save(out_path, optimize=True)
+    if out_path.stat().st_size <= 495_000:
+        return out_path
+    # Fallback: resize slightly to guarantee < 500 KB
+    w, h = img.size
+    small = img.resize((int(w * 0.8), int(h * 0.8)), Image.Resampling.LANCZOS).quantize(colors=256, method=Image.Quantize.MEDIANCUT)
+    small.save(out_path, optimize=True)
+    return out_path
 
 
 def stitch_three(img_paths, labels, tag, out_path):
@@ -185,81 +247,91 @@ def stitch_three(img_paths, labels, tag, out_path):
         x0 = idx * (w + 4)
         canvas.paste(im, (x0, 34))
         draw.text((x0 + 10, 9), f"{tag} — {idx + 1}/3: {lbl}", fill=(226, 232, 240))
-    canvas.save(out_path, optimize=True)
+    save_under_500kb(canvas, out_path)
 
 
-def render_tags(tags, html_path):
+def render_tags(tags, save_render=False, score=None, date_str=None):
     SHOTS_DIR.mkdir(parents=True, exist_ok=True)
-    url = f"file://{html_path}"
+    httpd, port = start_site_server()
+    url = f"http://127.0.0.1:{port}/index.html"
     errors = []
 
-    with sync_playwright() as p:
-        browser = p.chromium.launch(
-            executable_path="/usr/bin/google-chrome",
-            headless=True,
-            args=[
-                "--use-gl=angle", "--use-angle=swiftshader",
-                "--enable-webgl", "--ignore-gpu-blocklist", "--no-sandbox",
-            ],
-        )
-        # Render clean 640x480 viewport with sidebar hidden so the 3D canvas fills the full frame!
-        page = browser.new_page(viewport={"width": 640, "height": 480})
-        page.on("pageerror", lambda e: errors.append(f"PAGEERROR: {e}"))
-        page.on("console", lambda m: errors.append(f"CONSOLE_ERR: {m.text}") if m.type == "error" else None)
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(
+                executable_path="/usr/bin/google-chrome",
+                headless=True,
+                args=[
+                    "--use-gl=angle", "--use-angle=swiftshader",
+                    "--enable-webgl", "--ignore-gpu-blocklist", "--no-sandbox",
+                ],
+            )
+            page = browser.new_page(viewport={"width": 640, "height": 480})
+            page.on("pageerror", lambda e: errors.append(f"PAGEERROR: {e}"))
+            page.on("console", lambda m: errors.append(f"CONSOLE_ERR: {m.text}") if m.type == "error" else None)
 
-        page.goto(url, wait_until="domcontentloaded", timeout=30000)
-        page.wait_for_function("() => !!window.__factoryViewer", timeout=25000)
+            page.goto(url, wait_until="domcontentloaded", timeout=30000)
+            page.wait_for_function("() => !!window.__factoryViewer", timeout=25000)
 
-        # Hide chrome overlays so equipment screenshots are 100% clean unobstructed 3D renders
-        page.evaluate("""() => {
-          for (const id of ['app-header', 'pfd-bar', 'sidebar', 'hint-pill']) {
-            const el = document.getElementById(id);
-            if (el) el.style.display = 'none';
-          }
-          const v = window.__factoryViewer;
-          v.setPlaying(false);
-          v.setShowTags(false);
-          v.setLodMode('ultra');
-          window.dispatchEvent(new Event('resize'));
-        }""")
-        time.sleep(0.5)
-
-        for tag in tags:
-            cfg = EQUIPMENT_VIEWS[tag]
-            safe = tag.replace("/", "_").replace(" ", "_")
-            # Open cutaway on target equipment so internals are inspectable
-            page.evaluate("""(arg) => {
-              const v = window.__factoryViewer;
-              v.setCutawayAll(false);
-              if (arg.cutaway) {
-                if (arg.tag === 'CF-051A/B') {
-                  v.toggleUnitCutaway('CF-051A');
-                  v.toggleUnitCutaway('CF-051B');
-                } else {
-                  v.toggleUnitCutaway(arg.tag);
-                }
+            page.evaluate("""() => {
+              for (const id of ['app-header', 'pfd-bar', 'sidebar', 'hint-pill']) {
+                const el = document.getElementById(id);
+                if (el) el.style.display = 'none';
               }
-            }""", {"tag": tag, "cutaway": cfg["cutaway"]})
+              const v = window.__factoryViewer;
+              v.setPlaying(false);
+              v.setShowTags(false);
+              v.setLodMode('ultra');
+              window.dispatchEvent(new Event('resize'));
+            }""")
+            time.sleep(0.5)
 
-            paths, labels = [], []
-            for i, (lbl, pos, target) in enumerate(cfg["angles"], 1):
-                page.evaluate(
-                    "([p, t]) => { window.__factoryViewer.setCamera(p, t); }",
-                    [pos, target],
-                )
-                time.sleep(0.18)
-                out_single = SHOTS_DIR / f"{safe}_{i}.png"
-                page.locator("#viewport").screenshot(path=str(out_single))
-                paths.append(out_single)
-                labels.append(lbl)
+            for tag in tags:
+                cfg = EQUIPMENT_VIEWS[tag]
+                safe = tag.replace("/", "_").replace(" ", "_")
+                page.evaluate("""(arg) => {
+                  const v = window.__factoryViewer;
+                  v.setCutawayAll(false);
+                  if (arg.cutaway) {
+                    if (arg.tag === 'CF-051A/B') {
+                      v.toggleUnitCutaway('CF-051A');
+                      v.toggleUnitCutaway('CF-051B');
+                    } else {
+                      v.toggleUnitCutaway(arg.tag);
+                    }
+                  }
+                }""", {"tag": tag, "cutaway": cfg["cutaway"]})
 
-            sheet = SHOTS_DIR / f"{safe}_3view.png"
-            stitch_three(paths, labels, tag, sheet)
-            print(f"RENDERED {tag} -> {sheet}")
+                paths, labels = [], []
+                for i, (lbl, pos, target) in enumerate(cfg["angles"], 1):
+                    page.evaluate(
+                        "([p, t]) => { window.__factoryViewer.setCamera(p, t); }",
+                        [pos, target],
+                    )
+                    time.sleep(0.18)
+                    out_single = SHOTS_DIR / f"{safe}_{i}.png"
+                    page.locator("#viewport").screenshot(path=str(out_single))
+                    paths.append(out_single)
+                    labels.append(lbl)
 
-        browser.close()
+                sheet = SHOTS_DIR / f"{safe}_3view.png"
+                stitch_three(paths, labels, tag, sheet)
+                kb = sheet.stat().st_size / 1024.0
+                print(f"RENDERED {tag} -> {sheet} ({kb:.1f} KB)")
 
-    # Filter out benign offline CDN error if offline
+                if save_render and score is not None:
+                    d = date_str or datetime.date.today().isoformat()
+                    rdir = RENDERS_DIR / safe
+                    rdir.mkdir(parents=True, exist_ok=True)
+                    rpath = rdir / f"{d}_score{score}.png"
+                    stitch_three(paths, labels, f"{tag} [score {score}/10]", rpath)
+                    rkb = rpath.stat().st_size / 1024.0
+                    print(f"SAVED RENDER -> {rpath} ({rkb:.1f} KB)")
+
+            browser.close()
+    finally:
+        httpd.shutdown()
+
     real_errs = [e for e in errors if "tailwindcss" not in e and "ERR_INTERNET_DISCONNECTED" not in e]
     if real_errs:
         print("ERRORS_DETECTED:", real_errs, file=sys.stderr)
@@ -270,7 +342,10 @@ def render_tags(tags, html_path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", action="append", help="Equipment tag(s) to render (repeatable)")
-    ap.add_argument("--all", action="store_true", help="Render all 19 equipment modules")
+    ap.add_argument("--all", action="store_true", help="Render all equipment modules")
+    ap.add_argument("--save-render", action="store_true", help="Also save to renders/<tag>/<date>_score<N>.png (<500 KB)")
+    ap.add_argument("--score", type=int, default=None, help="Score integer (0-10) for renders/ filename")
+    ap.add_argument("--date", type=str, default=None, help="YYYY-MM-DD date override")
     args = ap.parse_args()
     if args.all:
         tags = list(EQUIPMENT_VIEWS.keys())
@@ -281,7 +356,7 @@ def main():
                 ap.error(f"Unknown tag '{t}'. Valid: {', '.join(EQUIPMENT_VIEWS)}")
     else:
         ap.error("Provide --tag <TAG> or --all")
-    render_tags(tags, HTML_PATH)
+    render_tags(tags, save_render=args.save_render, score=args.score, date_str=args.date)
 
 
 if __name__ == "__main__":

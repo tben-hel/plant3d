@@ -1,203 +1,205 @@
-# Kraft White Liquor Plant — Master Equipment Visual & Engineering Checklist (`EQUIPMENT.md`)
+# ANDRITZ Kraft White Liquor Plant — Master Equipment Checklist & Scoring (`EQUIPMENT.md`)
 
-Design basis: **7,500 m³/d Clarified Green Liquor · 7,240 m³/d White Liquor · 535 t/d Reburned CaO · 33.4 MW Rotary Lime Kiln**.  
-Scale: `1 Three.js unit = 1.00 m`. All 19 equipment modules live in `src/equipment/*.js`, bundled into self-contained `site/index.html` & `plant.html` with 3-tier LOD instancing and 0 console errors.
+**Goal:** Every piece of equipment in `/site/equipment/*.js` looks like real **ANDRITZ** industrial equipment and scores **10 / 10** on the 10-point rubric below.
 
----
-
-## Status Summary (19 / 19 Verified)
-
-| # | Tag | Module | Status |
-|---|---|---|---|
-| 1 | `TK-051` | `src/equipment/tk051_raw_gl_tank.js` | [x] Verified |
-| 2 | `XF-051A/B` | `src/equipment/xf051_xfilters.js` | [x] Verified |
-| 3 | `CF-051A/B` | `src/equipment/cf051_dregs_centrifuges.js` | [x] Verified |
-| 4 | `TK-102` | `src/equipment/tk102_weak_wash_tank.js` | [x] Verified |
-| 5 | `TK-101` | `src/equipment/tk101_clean_gl_tank.js` | [x] Verified |
-| 6 | `E-101` | `src/equipment/e101_gl_heater.js` | [x] Verified |
-| 7 | `BN-201` | `src/equipment/bn201_day_silo.js` | [x] Verified |
-| 8 | `SL-201` | `src/equipment/sl201_slaker_classifier.js` | [x] Verified |
-| 9 | `R-301..304` | `src/equipment/r301_causticizers.js` | [x] Verified |
-| 10 | `FL-401A/B` | `src/equipment/fl401_limewhite_filters.js` | [x] Verified |
-| 11 | `V-402A/B` | `src/equipment/v402_filter_auxiliaries.js` | [x] Verified |
-| 12 | `TK-501` | `src/equipment/tk501_white_liquor_tank.js` | [x] Verified |
-| 13 | `TK-601` | `src/equipment/tk601_lime_mud_tank.js` | [x] Verified |
-| 14 | `FL-701` | `src/equipment/fl701_limedry_filter.js` | [x] Verified |
-| 15 | `FD-701` | `src/equipment/fd701_flash_dryer.js` | [x] Verified |
-| 16 | `ESP-701` | `src/equipment/esp701_esp_stack.js` | [x] Verified |
-| 17 | `KL-801` | `src/equipment/kl801_rotary_kiln.js` | [x] Verified |
-| 18 | `FH-801` | `src/equipment/fh801_burner_crusher.js` | [x] Verified |
-| 19 | `BN-901/902` | `src/equipment/bn901_lime_bins.js` | [x] Verified |
+## 10-Point Scoring Rubric (1 point per check)
+- **P1 — Proportions:** Real industrial dimensions (e.g., ANDRITZ LimeKiln 2.8–3.8 m × 80 m, realistic vessel L/D & clearances)
+- **P2 — Nozzles & Flanges:** Process nozzles with PN16/ASME flanges and bolt circles
+- **P3 — Manholes & Inspection Doors:** Bolted davit manways, hinged inspection doors, hatches, peep-holes
+- **P4 — Supports & Foundations:** Concrete piers/plinths with anchor chairs/bolts, H-beam legs, curved saddles
+- **P5 — Access & Safety:** Ladders, safety cages, handrails, stanchions, toe-boards, platforms
+- **P6 — Cladding / Bare Steel:** Insulated aluminum cladding with vertical/circumferential seams, or bare painted/stainless steel where correct
+- **P7 — Rotating Drives:** Finned TEFC motors, gearboxes, couplings, belt/coupling guards, pillow blocks
+- **P8 — Connected Piping:** Swept 1.5D elbows, flanged valves, handwheels/actuators, pipe shoes/supports
+- **P9 — PBR Materials & AO:** Realistic steel, painted ANDRITZ blue/grey, concrete, rubber & grating textures with ambient occlusion
+- **P10 — Nameplate & Tag Label:** Physical 3D riveted stainless nameplate + crisp mounted tag plaque on the equipment
 
 ---
 
-## 1. `TK-051` — Raw Green Liquor Stabilization Tank (`src/equipment/tk051_raw_gl_tank.js`)
-- **Dimensions:** Ø 10.4 m × 13.2 m cylinder + 1.25 m conical roof (~1,120 m³), concrete ring-wall plinth Ø 11.1 m × 0.45 m.
-- **Nozzles:** DN300 tangential raw GL inlet, DN300 bottom suction outlet to P-051A/B, DN600 bolted davit side manway, DN200 roof breather gooseneck + overflow standpipe, LT-051 radar nozzle, 2× side-entry agitator mounting flanges (AG-051A/B).
-- **Materials:** Corrugated aluminum thermal cladding (`aluminumClad`), 316L brushed stainless roof & nozzles (`stainless`/`stainlessDark`), painted steel handrails (`safetyYellow`), dark green raw liquor (`fluidRawGreenLiquor`), concrete plinth (`concreteDark`), copper earth strap (`copperTrace`).
-- **Checklist:**
-  - [x] Ring-wall plinth with anchor chairs, inner stainless liner visible in cutaway, external cladding seam bands & roof handrail stanchions + toe-boards.
-  - [x] Twin side-entry agitators AG-051A/B with bolted mounting nozzles, gearbox pedestals, finned TEFC motors, shaft sleeves, and 3-blade marine hydrofoil propellers (not plain discs).
-  - [x] Roof breather gooseneck with elbow/weather hood, radar LT-051 + flanged nozzle, roof access landing & spiral stair with stanchions/kickplate, DN600 davit manway + overflow pipe down to sump.
+## Scoreboard (0 / 22 at 10/10 — Baseline Audit)
 
-## 2. `XF-051A/B` — Green Liquor Crossflow X-Filters (`src/equipment/xf051_xfilters.js`)
-- **Dimensions:** 2× Ø 2.9 m × 8.2 m vertical pressure vessels (5.1 m shell + 1.95 m 60° bottom cone + 1.05 m dished top dome) + V-051 (Ø 1.9×3.8 m), V-052 (Ø 1.1×2.8 m), TK-056 (Ø 1.44×2.4 m), 1+1 P-051A/B.
-- **Nozzles:** Tangential bottom raw GL inlet (DN250), bottom apex dregs blowdown (DN100) with cone flange, upper dome clean filtrate exit (DN250) with sight glass, 6-bar pneumatic backpulse air valve on dome crown (DN100), CIP spray nozzle, ΔP transmitter taps.
-- **Materials:** Brushed Duplex 2205 / 316L stainless (`stainless`, `stainlessBright`, `stainlessDark`), PTFE/PP filter sock weave (`filterSock`), industrial blue actuators & monorail hoist (`andritzBlue`, `safetyYellow`).
-- **Checklist:**
-  - [x] 4 braced tubular/H-beam skirt legs with baseplates & anchor bolts, heavy bolted main tube-sheet flange with 24 swing-bolts, hydraulic davit lid-lifter with cylinder & hinge lug.
-  - [x] Cutaway exposes perforated stainless tube-sheet with sock collars, 37 suspended filter socks with bottom retainer grid, tangential vortex distributor ring, and conical dregs thickener zone.
-  - [x] Overhead yellow monorail jib crane with traveling chain-hoist trolley + hook, properly detailed V-051/V-052/TK-056 dished heads, legs, nozzles & pressure gauges.
+| # | Tag | Equipment | Module (`site/equipment/`) | Score | Missing Checks |
+|---|---|---|---|---|---|
+| 1 | `KL-801` | ANDRITZ LimeKiln™ + LimeCool™ | `kl801_rotary_kiln.js` | **6 / 10** | P1 (52m vs 80m), P3, P9, P10 |
+| 2 | `FL-701` | ANDRITZ LimeDry-H™ Mud Filter | `fl701_limedry_filter.js` | **6 / 10** | P3 (double doors), P6 (blue frame + SS vat), P9, P10 |
+| 3 | `FL-401A/B` | ANDRITZ LimeWhite-H™ WL Disc Filters | `fl401_limewhite_filters.js` | **6 / 10** | P3 (row of hinged manways), P8 (braided flex hoses), P9, P10 |
+| 4 | `ESP-701` | ANDRITZ Dry ESP + ID Fan + Stack | `esp701_esp_stack.js` | **6 / 10** | P3 (hopper doors), P6 (waffle grid ribs), P9, P10 |
+| 5 | `FD-701` | ANDRITZ LimeFlash-H™ Flash Dryer | `fd701_flash_dryer.js` | **6 / 10** | P3, P5, P9, P10 |
+| 6 | `FH-801` | ANDRITZ LimeFire™ Burner & Crusher | `fh801_burner_crusher.js` | **7 / 10** | P2, P9, P10 |
+| 7 | `SL-201` | ANDRITZ LimeSlake™ Slaker-Classifier | `sl201_slaker_classifier.js` | **7 / 10** | P3, P9, P10 |
+| 8 | `R-301..304` | ANDRITZ LimeMilk™ Causticizers | `r301_causticizers.js` | **7 / 10** | P2, P9, P10 |
+| 9 | `XF-051A/B` | ANDRITZ LimeGreen™ X-Filters | `xf051_xfilters.js` | **7 / 10** | P6 (seamed dome cladding), P9, P10 |
+| 10 | `CF-051A/B` | ANDRITZ Decanter Centrifuges A/D | `cf051_dregs_centrifuges.js` | **7 / 10** | P6, P9, P10 |
+| 11 | `TK-051` | Raw GL Tank + TurboMix Agitators | `tk051_raw_gl_tank.js` | **7 / 10** | P6, P9, P10 |
+| 12 | `TK-102` | Weak Wash Tank + ACP Pumps | `tk102_weak_wash_tank.js` | **7 / 10** | P6, P9, P10 |
+| 13 | `TK-101` | Clarified GL Tank + ACP Pumps | `tk101_clean_gl_tank.js` | **7 / 10** | P6, P9, P10 |
+| 14 | `E-101` | GL Steam Heater / Cooler | `e101_gl_heater.js` | **7 / 10** | P5, P9, P10 |
+| 15 | `BN-201` | Reburned Lime Day Silo & Weigh-Screw | `bn201_day_silo.js` | **7 / 10** | P3, P9, P10 |
+| 16 | `V-402A/B` | Filter Auxiliaries, Blowers & Wash Tanks | `v402_filter_auxiliaries.js` | **7 / 10** | P3, P9, P10 |
+| 17 | `TK-501` | White Liquor Storage Tank + ACP Pumps | `tk501_white_liquor_tank.js` | **7 / 10** | P6, P9, P10 |
+| 18 | `TK-601` | Lime Mud Storage Tank + Agitator | `tk601_lime_mud_tank.js` | **7 / 10** | P6, P9, P10 |
+| 19 | `BN-901/902` | Lime Silos, Bucket Elevator & Conveyors | `bn901_lime_bins.js` | **7 / 10** | P5 (stair tower), P9, P10 |
+| 20 | `PR-100` | Pipe Racks, Headers, Valves & Supports | `piping_racks.js` | **6 / 10** | P4, P5, P9, P10 |
+| 21 | `ST-100` | Platforms, Grating, Stairs & Ladders | `platforms_stairs.js` | **6 / 10** | P5, P6 (grating tex), P9, P10 |
+| 22 | `IC-100` | Instruments, Cable Trays & Safety | `ic_safety.js` | **6 / 10** | P5, P8 (cable trays), P9, P10 |
 
-## 3. `CF-051A/B` — 2-Phase Dregs Decanter Centrifuges (`src/equipment/cf051_dregs_centrifuges.js`)
-- **Dimensions:** 2× horizontal solid-bowl decanters on +4.2 m platform (4.4 × 1.55 m skid, Ø 0.60 m × 2.4 m cylindrical-conical bowl), plus ground-floor TK-052, TK-053 wash repulper, TK-054 centrate tank, TK-055 polymer skid, P-052A/B, and wheeled skip SK-051.
-- **Nozzles:** Concentric DN80 slurry feed lance + polymer injection tee, DN150 centrate gravity drain box, 680×720 mm solids cake chute to TK-053 / SK-051, casing vent & CIP spray manifold.
-- **Materials:** 316L stainless split hood & bowl (`stainless`, `stainlessBright`), cast blue pedestals & motors (`andritzBlue`, `saddleBlue`), yellow belt guard & spring isolators (`safetyYellow`), dark dregs cake (`dregsCake`).
-- **Checklist:**
-  - [x] True split hinged stainless hood with bolted split-flange rim, lifting eyes, heavy pillow-block bearing housings with grease fittings & RTDs, and vibration spring isolator pads.
-  - [x] Realistic rotating cylindrical-conical bowl with true helical scroll flight ribbons, feed acceleration zone, adjustable yellow weir dam, finned main drive motor + belt guard + cycloidal backdrive gearbox.
-  - [x] Ground-floor tanks TK-052/053/054/055 upgraded with conical/dished bottoms, legs, flanged agitator bridges (AG-052/053/055), level gauges, and SK-051 wheeled skip with lifting trunnions & structural ribs.
+---
 
-## 4. `TK-102` — Weak Wash Storage Tank (`src/equipment/tk102_weak_wash_tank.js`)
-- **Dimensions:** Ø 9.2 m × 12.6 m (~840 m³) + 1.1 m conical roof + 1+1 P-102A/B centrifugal pump skids (DN250).
-- **Nozzles:** DN250 filtrate return inlet from FL-701/TK-054, DN250 dual bottom suction nozzles to P-102A/B, DN600 davit manway, roof gooseneck breather vent, LT-102 radar nozzle, overflow pipe.
-- **Materials:** Corrugated aluminum cladding (`aluminumClad`), 316L stainless roof & nozzles, sky-blue weak-wash pump accents (`pipeWashWater`), safety-yellow roof handrail + spiral stair.
-- **Checklist:**
-  - [x] Concrete ring-wall with anchor chairs, bolted roof guardrail stanchions + kickplate + stair landing gate, gooseneck vent elbow with weather cap, and full overflow standpipe to ground sump.
-  - [x] Cutaway exposes submerged sparger distributor header, full-depth anti-splash dip-pipe, cruciform suction vortex breaker, and translucent weak-wash liquid surface.
-  - [x] 1+1 P-102A/B pump skids with volute casing ribs, flanged suction/discharge nozzles, finned TEFC motors, Plan 53A seal flush loops, and coupling guards.
+## Detailed Equipment Records & ANDRITZ References
 
-## 5. `TK-101` — Clarified Green Liquor Storage Tank (`src/equipment/tk101_clean_gl_tank.js`)
-- **Dimensions:** Ø 11.2 m × 14.0 m (~1,380 m³) + 1.35 m conical roof + 1+1 P-101A/B centrifugal pump skids (DN300).
-- **Nozzles:** DN300 clean GL inlet from V-051, DN300 dual suction nozzles to P-101A/B, DN600 bolted davit manway, LT-101 radar nozzle, gooseneck vent, TI-101 side thermowell, overflow line.
-- **Materials:** Corrugated aluminum cladding (`aluminumClad`), stainless roof/nozzles, emerald-green clarified liquor (`fluidGreenLiquor`), green pump accents (`pipeGreenLiquor`).
-- **Checklist:**
-  - [x] Ring-wall plinth with anchor chairs, external insulation stiffening rings, roof guardrail stanchions + toe-board + top stair gate, gooseneck vent hood & overflow pipe.
-  - [x] Cutaway shows full-depth anti-splash dip-pipe with support brackets, cruciform vortex breaker, side temperature gauge TI-101, and clear green liquor level.
-  - [x] 1+1 P-101A/B pump skids with volute flanges, eccentric reducers, Plan 53A seal-water loops, finned TEFC motors, and M20 plinth anchor bolts.
+### 1. `KL-801` — ANDRITZ LimeKiln™ & LimeCool™ Sector Cooler (`site/equipment/kl801_rotary_kiln.js`)
+- **Score:** `6 / 10` (`P2 P4 P5 P6 P7 P8` pass; missing `P1 P3 P9 P10`)
+- **ANDRITZ References (ANDRITZ):**
+  - Product page: https://www.andritz.com/products-en/pulp-and-paper/pulp-production/kraft-pulp/white-liquor-plants/lime-kiln
+  - Image 1 (ANDRITZ): `research/KL-801/andritz_limekiln_1.jpg` (https://www.andritz.com/resource/blob/27914/1e5d403a3353b92eba04a975dbedd825/pp-kk-kiln-data.png)
+  - Image 2 (ANDRITZ): `research/KL-801/andritz_limekiln_2.jpg` (https://www.andritz.com/resource/image/27964/pm12_related_links/lg/3/pp-ks-white-liquor-plant-services-limekiln.webp)
+- **Key Dimensions & ANDRITZ Features:** Real kiln proportions Ø 2.8–3.6 m × 80 m (3.5% slope, 4 riding rings/tyres on 4 reinforced concrete piers), matte dark-steel shell, two-layer refractory brick lining, silver-clad LimeCool™ sector cooler drum at discharge end (internal dam, no burner tunnel), girth gear + pinion + 355 kW electric drive + diesel pony engine, shell inspection manholes & kiln temperature scanner rail, riveted stainless nameplate.
+- **Renders:** `renders/KL-801/2026-12-13_score6.png`
 
-## 6. `E-101` — Green Liquor Steam Heater (`src/equipment/e101_gl_heater.js`)
-- **Dimensions:** TEMA BEM/AES shell-and-tube exchanger, Ø 0.95 m × 4.6 m shell (42 m², 2.9 MW), two structural saddles + TCV-101 steam control valve + V-101 condensate flash pot.
-- **Nozzles:** DN250 GL tube-side inlet & outlet nozzles on channel bonnets, DN150 top LP steam inlet with flanged TCV-101 diaphragm control valve, DN80 bottom condensate drain into V-101 steam trap skid, shell vent & drain valves, TI/PI thermowells.
-- **Materials:** Duplex 2205 stainless shell & tube sheets (`stainless`, `tubeDuplex`), brass segmental baffles & tie-rods (`brass`), industrial blue saddles (`saddleBlue`), steam-grey piping (`pipeSteam`).
-- **Checklist:**
-  - [x] Curved cradle saddles with web stiffener ribs, sliding/fixed baseplates & anchor bolts, thick drilled Duplex tube-sheets at both ends, and 16-bolt bonnet channel flanges with lifting lugs.
-  - [x] Cutaway cleanly reveals 37 triangular-pitch Duplex 2205 tubes, 6 alternating brass segmental baffles, 4 brass tie-rods with spacers, and shell-side impingement plate under the steam nozzle.
-  - [x] Flanged GL inlet/outlet channel nozzles, proper pneumatic diaphragm TCV-101 control valve with HART positioner & bypass, and V-101 condensate flash pot with float trap, Y-strainer, and sight glass.
+### 2. `FL-701` — ANDRITZ LimeDry-H™ Lime Mud Vacuum Disc Filter (`site/equipment/fl701_limedry_filter.js`)
+- **Score:** `6 / 10` (`P1 P2 P4 P5 P7 P8` pass; missing `P3 P6 P9 P10`)
+- **ANDRITZ References (ANDRITZ):**
+  - Product page: https://www.andritz.com/products-en/pulp-and-paper/pulp-production/kraft-pulp/white-liquor-plants/limedry-h-system
+  - Image 1 (ANDRITZ): `research/FL-701/andritz_limedry_h_1.jpg` (https://www.andritz.com/resource/image/492412/keyvisual-highres/xs/2/pp-krp-limeline-limedry-h-1.png)
+  - Image 2 (ANDRITZ): `research/FL-701/andritz_limedry_h_2.jpg` (https://www.andritz.com/resource/image/488152/keyvisual-highres/xs/2/ldh-v2-still-images-no-bg-v02-01.png)
+  - Image 3 (ANDRITZ): `research/FL-701/andritz_limedry_analyzer_3.jpg` (https://www.andritz.com/resource/image/678346/keyvisual-highres/xs/1/aa-sps-image1-smart-limedry-solids-analyzer-1.jpg)
+- **Key Dimensions & ANDRITZ Features:** Signature ANDRITZ blue H-beam structural frame (`#0075be`), brushed stainless steel vat & pitched hood with 4 pairs of hinged double maintenance doors on both sides, prominent cylindrical stainless filtrate/vacuum valve head with bolted end cover & vertical drop pipe, hanging black rubber wash/spray hoses along side rail, oscillating hollow center shaft, Smart LimeDry Solids Analyzer over discharge conveyor, `ANDRITZ LimeDry-H` nameplate.
 
-## 7. `BN-201` — Reburned Lime Day Silo (`src/equipment/bn201_day_silo.js`)
-- **Dimensions:** Ø 4.6 m × 6.4 m total (4.2 m cylinder + 2.6 m 60° mass-flow cone) on +13.8 m lime deck + DC-201 pulse-jet baghouse + SC-201/WT-201 gravimetric weigh-screw feeder.
-- **Nozzles:** Top CV-901 lime drop inlet with flanged boot, top DC-201 pulse-jet dust collector flange + exhaust stack, pressure relief vent hatch, bottom 60° cone outlet -> rotary airlock -> SC-201 weigh-screw -> SL-201 slaker chute.
-- **Materials:** Insulated aluminum cladding (`aluminumClad`), 316L stainless cone & screw trough (`stainless`, `stainlessDark`), industrial blue baghouse & rotary valve (`andritzBlue`), safety-yellow weigh-frame & roof handrail (`safetyYellow`).
-- **Checklist:**
-  - [x] Silo roof perimeter handrail with stanchions, pressure-vacuum relief hatch, radar level transmitter LT-201, and external cone fluidizing/aeration air pads + ring header.
-  - [x] Detailed DC-201 pulse-jet baghouse with compressed-air header tank, 4 diaphragm pulse valves + blowpipes, access door, and weather-capped exhaust stack.
-  - [x] Detailed rotary airlock with finned gearmotor, flanged expansion boot, load-cell weigh-frame WT-201 with 4 load cells, and inspection hatches along inclined screw feeder SC-201.
+### 3. `FL-401A/B` — ANDRITZ LimeWhite-H™ Pressurized White Liquor Disc Filters (`site/equipment/fl401_limewhite_filters.js`)
+- **Score:** `6 / 10` (`P1 P2 P4 P5 P6 P7` pass; missing `P3 P8 P9 P10`)
+- **ANDRITZ References (ANDRITZ):**
+  - Product page: https://www.andritz.com/products-en/pulp-and-paper/pulp-production/kraft-pulp/white-liquor-plants/limewhite
+  - Image 1 (ANDRITZ): `research/FL-401A/andritz_limewhite_h_1.jpg` (https://www.andritz.com/resource/image/394536/keyvisual-highres/xs/2/keyvisual-limewhite-h-pulp-and-paper.png)
+  - Image 2 (ANDRITZ): `research/FL-401A/andritz_limewhite_h_2.jpg` (https://www.andritz.com/resource/image/368672/keyvisual-highres/xs/2/spectrum41-aeaenekoski-limewhite-cover.jpg)
+  - Image 3 (ANDRITZ): `research/FL-401A/andritz_h_family_3.jpg` (https://www.andritz.com/resource/image/659342/keyvisual-highres/xs/3/linkedin-wlph-family.png)
+- **Key Dimensions & ANDRITZ Features:** Pressurized horizontal vessel performing both white liquor filtration and lime mud washing; row of 7 circular bolted hinged inspection manways with twin-pin hinges & grab handles along the upper sloped shell; row of curved braided stainless flexible filtrate hoses connecting to lower flanged manifold; oscillating hollow center shaft, fixed scrapers, riveted nameplate.
 
-## 8. `SL-201` — Slaker-Classifier & Packed Vent Scrubber (`src/equipment/sl201_slaker_classifier.js`)
-- **Dimensions:** Ø 3.9 m × 3.45 m cylindrical slaker bowl (+8.6 m deck) + 3.85 m North-facing inclined grit classifier trough + VS-201 packed wet scrubber (Ø 1.7 m × 3.8 m + stack) + SK-201 wheeled grit skip (+0.0 m).
-- **Nozzles:** Heated GL DN300 inlet nozzle, top CaO feed chute from SC-201, DN350 East gravity overflow launder with knife-gate valve to R-301, top vapor riser duct to VS-201, weak-wash spray header on grit incline, bottom grit discharge chute to SK-201.
-- **Materials:** Aluminum cladding + dark Ni-Hard inner wear liner (`niHardLiner`), 316L stainless classifier trough & scrubber (`stainless`), pitched-blade bright stainless turbine (`stainlessBright`), brass spray nozzles (`brass`).
-- **Checklist:**
-  - [x] Heavy slaker top cover with bolted flange ring, Ni-Hard wear liner visible inside cutaway, hinged inspection hatch with toggle clamps, top gearbox pedestal + finned AG-201 motor + coupling guard, and 4 wall baffles + dual pitched-blade turbines.
-  - [x] Realistic open U-trough grit classifier with flanged mounting legs, helical ribbon/rake flight screw, upper helical gearmotor drive, weak-wash spray header with 6 brass nozzles, and flanged vertical grit chute into ribbed SK-201 skip.
-  - [x] Cutaway VS-201 wet scrubber with structured packing support grid, spray header with 8 brass nozzles, chevron mist eliminator, flanged FN-201 exhaust blower with scroll volute, P-201 recirc pump + piping, and animated steam plume.
+### 4. `ESP-701` — ANDRITZ Dry Electrostatic Precipitator, ID Fan & Stack (`site/equipment/esp701_esp_stack.js`)
+- **Score:** `6 / 10` (`P1 P2 P4 P5 P7 P8` pass; missing `P3 P6 P9 P10`)
+- **ANDRITZ References (ANDRITZ):**
+  - Product page: https://www.andritz.com/environmental-solutions-en/clean-air-technologies/technologies-clean-air-technologies/dedusting-clean-air-technologies/dry-electrostatic-precipitator-clean-air-technologies
+  - Image 1 (ANDRITZ): `research/ESP-701/andritz_esp_1.jpg` (https://www.andritz.com/resource/image/439398/keyvisual-highres/xs/3/esp-electrostatic-precipitator-3d-white-computer-generated-image.jpg)
+  - Image 2 (ANDRITZ): `research/ESP-701/andritz_esp_2.jpg` (https://www.andritz.com/resource/image/454016/keyvisual-highres/xs/1/kap-dedust-esp-shoaibajpg.jpg)
+- **Key Dimensions & ANDRITZ Features:** Rectangular casing with vertical + horizontal structural stiffener waffle grid, tapered pyramidal inlet/outlet plenums, twin ribbed pyramidal dust hoppers with bolted inspection access doors, roof TR sets (`TR-701A/B`) + rapper drives + perimeter handrails, ANDRITZ-blue flue gas riser duct & `FN-701` ID fan, 36 m stack `ST-701` with CEMS platform.
 
-## 9. `R-301..304` — 4-Stage Stepped Causticizer Cascade (`src/equipment/r301_causticizers.js`)
-- **Dimensions:** 4× Ø 5.7 m × 8.2 m vessels stepped at +1.05 / +0.70 / +0.35 / 0.00 m (~209 m³ each, 836 m³ total) + top agitator bridge AG-301..304 + 1+1 P-301A/B Warman slurry pumps.
-- **Nozzles:** Top-side DN350 gravity overflow launders with weir boxes & knife-gate valves between stages, top vapor vent drops into overhead vent header -> VS-201, side thermowells TT-301..304, DN600 lower manways, R-304 grab-sample cooler, DN300 suction outlet to P-301A/B.
-- **Materials:** Corrugated aluminum cladding (`aluminumClad`), 316L stainless internal baffles/downcomers/impellers (`stainless`, `stainlessBright`), industrial blue helical gearboxes (`andritzBlue`), Warman red slurry pumps (`pumpRed`).
-- **Checklist:**
-  - [x] Concrete stepped plinths with anchor bolts, bolted DN600 side manways with davit arms on all 4 vessels, and full-length top agitator bridge with H-beam stringers, grating deck & safety-yellow handrails.
-  - [x] Cutaway shows 4 vertical stainless wall baffles, dual pitched-blade impellers on steady-bearing shaft, full-depth internal downcomer pipe preventing short-circuiting, and milky lime slurry surface.
-  - [x] Detailed helical bevel gearbox pedestals + finned TEFC motors + mechanical seal lanterns on AG-301..304, overflow weir boxes with knife-gate valves, TT-301..304 dial gauges, and R-304 sample cooler + 1+1 P-301A/B Warman skids.
+### 5. `FD-701` — ANDRITZ LimeFlash-H™ Lime Mud Flash Dryer (`site/equipment/fd701_flash_dryer.js`)
+- **Score:** `6 / 10` (`P1 P2 P4 P6 P7 P8` pass; missing `P3 P5 P9 P10`)
+- **ANDRITZ References (ANDRITZ):**
+  - Product page: https://www.andritz.com/products-en/pulp-and-paper/pulp-production/kraft-pulp/white-liquor-plants/lime-kiln
+  - Image 1 (ANDRITZ): `research/FD-701/andritz_limeflash_h_1.jpg` (https://www.andritz.com/resource/image/659342/keyvisual-highres/xs/3/linkedin-wlph-family.png)
+  - Image 2 (ANDRITZ): `research/FD-701/andritz_limedry_flash_2.jpg` (https://www.andritz.com/resource/blob/47984/946f1f588d9ba4d9451df1391ddb2f71/pp-kk-recausticizing-limedry-data.png)
+- **Key Dimensions & ANDRITZ Features:** No chain section; vertical insulated flash drying riser duct from kiln feed end, twin tangential cyclones with rectangular scroll inlets, stiffening rings, bolted inspection hatches, rotary airlocks (`AL-701A/B`), mud slinger/feeder `MF-701`, access platform with handrails & caged ladder.
 
-## 10. `FL-401A/B` — ANDRITZ LimeWhite-H™ Pressurized Disc Filters (`src/equipment/fl401_limewhite_filters.js`)
-- **Dimensions:** 2× horizontal pressurized cylindrical disc filter vessels (Ø 3.2 m × 6.8 m @ 0.84 scale, 15 discs × 20 sectors = 140 m² each) on +7.5 m Filter Floor.
-- **Nozzles:** Bottom-side DN250 lime milk feed manifold, hollow-shaft DN250 WL filtrate/gas exit to V-402A/B, bottom mud screw discharge chute to TK-404A/B, top crown HP washdown header (DN100), dome PSV-401 relief valve, pressurized air recycle inlet.
-- **Materials:** Brushed 316L/Duplex stainless pressure vessel (`stainless`, `stainlessBright`, `stainlessDark`), industrial ANDRITZ blue saddles, drive gearbox & HPU (`andritzBlue`), golden-ochre filter cake (`limeCake`), brass wash nozzles (`brass`).
-- **Checklist:**
-  - [x] Curved structural blue saddles with gussets & anchor bolts, 16-bolt dished end-head flanges on both ends, hinged quick-opening inspection ports, dome PSV-401 safety valve & PI/ΔP gauges.
-  - [x] Cutaway cleanly showcases 15 radial-ribbed discs with filter cake & sector clamp rings on open hollow center shaft, raised mid-shaft slurry vat with weir, bottom mud discharge screw conveyor, and top crown twin HP wash headers with 30 brass nozzles.
-  - [x] Heavy helical-bevel main drive gearbox + finned TEFC motor + yellow coupling guard on drive end, ±6 mm axial CPR hydraulic oscillation cylinder + HPU-401 hydraulic power pack + rotary filtrate valve head on non-drive end.
+### 6. `FH-801` — ANDRITZ LimeFire™ Multi-Fuel Burner, Firing Hood & Crusher (`site/equipment/fh801_burner_crusher.js`)
+- **Score:** `7 / 10` (`P1 P3 P4 P5 P6 P7 P8` pass; missing `P2 P9 P10`)
+- **ANDRITZ References (ANDRITZ):**
+  - Product page: https://www.andritz.com/products-en/pulp-and-paper/pulp-production/kraft-pulp/white-liquor-plants/lime-kiln
+  - Flame analyzer: https://www.andritz.com/products-en/pulp-and-paper/service-solutions/metris-ava/limefire-flame-analyzer
+  - Image 1 (ANDRITZ): `research/FH-801/andritz_limefire_1.jpg` (https://www.andritz.com/resource/image/754712/keyvisual-highres/xs/3/biomass-powder-20240917-112848-e-gen-copyrightandritz-copy.jpg)
+- **Key Dimensions & ANDRITZ Features:** Buckstayed refractory firing hood with armored sight/peep door + Metris AVA flame camera, 4-wheel burner trolley on steel rails, multi-fuel lance (NG/HFO/bio-gas/wood powder) with bolted PN16 fuel flanges & flex hoses, `FN-802` primary air blower, `CR-801` rotary lump crusher.
 
-## 11. `V-402A/B` — Filter Floor Auxiliaries (`src/equipment/v402_filter_auxiliaries.js`)
-- **Dimensions:** Ground-floor bay under +7.5 m deck: V-402A/B cyclone filtrate/gas separators (Ø 2.0×3.6 m), TK-404A/B agitated lime mud repulpers (Ø 2.3×2.9 m), V-401 air receiver (Ø 1.8×3.8 m) + twin blowers, TK-402 wash water (Ø 2.4×3.4 m), TK-403 acid CIP (Ø 1.64×2.7 m), plus P-404A/B & P-402 pumps.
-- **Nozzles:** Tangential cyclone inlets on V-402A/B, top air recycle outlets, bottom WL outlets to TK-501, top mud drop chutes into TK-404A/B, bottom slurry suction to P-404A/B, CIP pump & acid manifold on TK-403.
-- **Materials:** 316L stainless vessels (`stainless`, `stainlessDark`), industrial blue blowers & motors (`andritzBlue`), safety-yellow acid CIP tank (`safetyYellow`), red/white magnetic flap level gauges (`pumpRed`, `couplingWhite`).
-- **Checklist:**
-  - [x] V-402A/B upgraded with ellipsoidal dished top/bottom heads, 4 structural legs with baseplates, cutaway internal tangential vortex finder & demister pad, bolted PN16 flanges, and magnetic flap level gauges LG-402A/B.
-  - [x] TK-404A/B cutaway repulpers with bridge-mounted top helical agitator drives + finned motors, 4 internal baffles, paddle rotors, and flanged chutes aligning with FL-401A/B above.
-  - [x] V-401 pressure receiver with dished heads, PSV & dome PI gauge + detailed twin rotary-lobe blowers (silencers, belt guards, finned motors); TK-402 & TK-403 with dished roofs, manways, sight gauges, and clean P-404A/B + P-402 skids.
+### 7. `SL-201` — ANDRITZ LimeSlake™ Slaker-Classifier & Vent Scrubber (`site/equipment/sl201_slaker_classifier.js`)
+- **Score:** `7 / 10` (`P1 P2 P4 P5 P6 P7 P8` pass; missing `P3 P9 P10`)
+- **ANDRITZ References (ANDRITZ):**
+  - Product page: https://www.andritz.com/products-en/pulp-and-paper/pulp-production/kraft-pulp/white-liquor-plants/recausticizing
+  - Image 1 (ANDRITZ): `research/SL-201/andritz_recaust_plant_1.jpg` (https://www.andritz.com/resource/image/424626/keyvisual-highres/xs/1/picture-recaus-delta-training-pulp-and-paper.png)
+  - Image 2 (ANDRITZ): `research/SL-201/andritz_recaust_2.jpg` (https://www.andritz.com/resource/blob/27920/30e01101bdcfdeb5ac0c4d33e1a5c2c8/pp-kk-recausticizing-data.png)
+- **Key Dimensions & ANDRITZ Features:** Multi-compartment slaker bowl Ø 3.9 m × 3.45 m with Ni-Hard liner, hinged inspection hatches on hood & classifier trough, inclined grit screw classifier with weak-wash spray header, packed wet vent scrubber `VS-201` with scroll fan, wheeled grit skip `SK-201`.
 
-## 12. `TK-501` — White Liquor Storage Tank (`src/equipment/tk501_white_liquor_tank.js`)
-- **Dimensions:** Ø 12.8 m × 14.8 m (~1,900 m³) + 1.54 m conical roof + 1+1 P-501A/B Digester feed pumps (DN300) + AT-501 optical clarity analyzer cabinet.
-- **Nozzles:** DN300 WL inlet from V-402A/B, DN300 dual suction nozzles to P-501A/B, DN600 davit manway, roof breather gooseneck + overflow pipe, LT-501 radar level, AT-501 sample takeoff & return loop.
-- **Materials:** Corrugated aluminum cladding (`aluminumClad`), 316L stainless roof/nozzles, amber-gold white liquor (`fluidWhiteLiquor`, `pipeWhiteLiquor`), grey IP66 analyzer enclosure (`cabinetGrey`).
-- **Checklist:**
-  - [x] Ring-wall concrete plinth with anchor chairs, insulation wind-girder stiffening rings, full roof handrail with stanchions & kickplate, gooseneck vent cap & vertical overflow pipe to sump.
-  - [x] Cutaway exposes submerged dip-pipe with wall brackets, bottom cruciform vortex breaker, side thermowell TI-501, and amber-gold white liquor level.
-  - [x] Detailed AT-501 clarity analyzer pedestal with sunhood, illuminated optical cell/screen, sample cooler coil & dual stainless tubing to P-501A/B skids.
+### 8. `R-301..304` — ANDRITZ LimeMilk™ Causticizers & Agitators (`site/equipment/r301_causticizers.js`)
+- **Score:** `7 / 10` (`P1 P3 P4 P5 P6 P7 P8` pass; missing `P2 P9 P10`)
+- **ANDRITZ References (ANDRITZ):**
+  - Product page: https://www.andritz.com/products-en/pulp-and-paper/pulp-production/kraft-pulp/white-liquor-plants/recausticizing
+  - Image 1 (ANDRITZ): `research/SL-201/andritz_recaust_2.jpg`
+- **Key Dimensions & ANDRITZ Features:** 4× Ø 4.4 m × 6.2 m insulated stainless vessels in gravity overflow cascade, bolted PN16 launder/nozzle flanges, bolted lower DN600 davit manways, top bridge-mounted `AG-301..304` gearmotor agitators with mechanical seal lanterns & coupling guards, 1+1 `P-301A/B` ANDRITZ ACP transfer pumps.
 
-## 13. `TK-601` — Lime Mud Storage & Mix Tank (`src/equipment/tk601_lime_mud_tank.js`)
-- **Dimensions:** Ø 10.8 m × 12.8 m (~1,170 m³) + 1.3 m conical roof + full-span AG-601 rake/picket agitator bridge (55 kW) + 1+1 P-601A/B Warman slurry pumps (DN150).
-- **Nozzles:** DN150 mud inlet from P-404A/B, DN150 dual bottom suction nozzles to P-601A/B, DN600 davit manway, top dilution water spray ring, roof vent & LT-601 radar.
-- **Materials:** Corrugated aluminum cladding (`aluminumClad`), heavy structural steel bridge (`structuralSteel`), 316L stainless rake/picket rotor & baffles (`stainless`, `stainlessBright`), creamy tan CaCO₃ lime mud (`fluidLimeMud`), Warman red pumps (`pumpRed`).
-- **Checklist:**
-  - [x] Full-span trussed agitator bridge (H-beam side chords, grating walkway, safety-yellow handrails) supporting AG-601 helical gearbox, finned TEFC 55 kW motor, cooling fan & torque limiter.
-  - [x] Cutaway cleanly reveals 4 full-height stainless wall baffles, heavy stepped shaft, bottom raking scraper truss arms, vertical picket dewatering bars, mid-depth pitched paddles, and creamy mud surface.
-  - [x] Concrete plinth with anchor chairs, roof guardrail stanchions, gooseneck vent, DN600 davit manway, and 1+1 P-601A/B Warman slurry pump skids with seal-water flush loops.
+### 9. `XF-051A/B` — ANDRITZ LimeGreen™ Green Liquor X-Filters (`site/equipment/xf051_xfilters.js`)
+- **Score:** `7 / 10` (`P1 P2 P3 P4 P5 P7 P8` pass; missing `P6 P9 P10`)
+- **ANDRITZ References (ANDRITZ):**
+  - Product page: https://www.andritz.com/products-en/pulp-and-paper/pulp-production/kraft-pulp/white-liquor-plants/limegreen-green-liquor-filters
+  - Image 1 (ANDRITZ): `research/XF-051A/andritz_limegreen_1.jpg` (https://www.andritz.com/resource/image/80884/keyvisual-highres/xs/4/pp-krp-limeline-limegreen.jpg)
+  - Image 2 (ANDRITZ): `research/XF-051A/andritz_recaust_2.jpg`
+- **Key Dimensions & ANDRITZ Features:** 2× Ø 2.9 m × 8.2 m vertical crossflow pressure vessels with seamed aluminum cladding + gore-seamed dome cladding, 24-bolt tube-sheet flange + hydraulic davit lid-lifter, 37 filter socks, overhead monorail hoist, `V-051/V-052/TK-056` auxiliaries & `P-051A/B` ACP pumps.
 
-## 14. `FL-701` — ANDRITZ LimeDry-H™ Vacuum Mud Filter (`src/equipment/fl701_limedry_filter.js`)
-- **Dimensions:** 8 discs × Ø 2.5 m (56 m²) in 5.0 × 2.8 × 1.4 m stainless vat (+6.8 m deck) + removable hood + SC-701 cake screw + ground-floor VP-701A/B twin liquid-ring vacuum pumps & V-701 filtrate separator.
-- **Nozzles:** Bottom mud slurry inlet (DN150), hollow-shaft filtrate/vacuum valve head (DN200) -> V-701 -> VP-701A/B, HP wash header (DN80) with 8 brass nozzles, cake trough discharge into SC-701 screw -> MF-701.
-- **Materials:** Brushed 316L stainless vat, hood & hollow shaft (`stainless`, `stainlessBright`), golden-tan 83.5% DS lime mud cake (`limeCake`), industrial blue drive/jack/vacuum pumps (`andritzBlue`), safety-yellow ceramic scraper bars (`safetyYellow`).
-- **Checklist:**
-  - [x] Detailed openable machine-vision hood with curved end-plates, lifting handles, inspection window & bolted flange lip, plus vat bottom agitation/drain ports and mounting saddles.
-  - [x] Cutaway exposes 8 radial-sectored discs with thick CaCO₃ cake on oscillating hollow shaft, 16 spring-loaded ceramic doctor blade assemblies with cake discharge chutes, and HP wash header with brass nozzles.
-  - [x] Detailed helical drive gearbox + finned motor, ±6 mm CPR axial oscillation jack, rotary vacuum valve head with vacuum gauge, flanged SC-701 screw trough, and VP-701A/B liquid-ring vacuum skids (seal-water separator V-701, flanged suction manifold, baseplates & finned motors).
+### 10. `CF-051A/B` — ANDRITZ Decanter Centrifuges A/D (`site/equipment/cf051_dregs_centrifuges.js`)
+- **Score:** `7 / 10` (`P1 P2 P3 P4 P5 P7 P8` pass; missing `P6 P9 P10`)
+- **ANDRITZ References (ANDRITZ):**
+  - Product page: https://www.andritz.com/products-en/separation/decanter-centrifuges/decanter-centrifuges-a
+  - Image 1 (ANDRITZ): `research/CF-051A_B/andritz_decanter_a_1.jpg` (https://www.andritz.com/resource/image/309450/keyvisual-highres/xs/4/se-andritz-decanter-centrifuges-a-key-visual.png)
+  - Image 2 (ANDRITZ): `research/CF-051A_B/andritz_decanter_d_2.jpg` (https://www.andritz.com/resource/image/157960/keyvisual-highres/xs/3/se-success-story-wastewater-treatment-steyr-en.jpg)
+- **Key Dimensions & ANDRITZ Features:** 2× horizontal solid-bowl decanters on +4.2 m platform, hinged stainless split hood, helical scroll bowl, main finned drive + cycloidal backdrive + yellow belt guard, ground tanks `TK-052..055` + `P-052A/B` + `SK-051` skip.
 
-## 15. `FD-701` — ANDRITZ LimeFlash-H™ 2-Cyclone Flash Dryer (`src/equipment/fd701_flash_dryer.js`)
-- **Dimensions:** MF-701 fluffer cage mill (1.7×1.5×1.5 m), Ø 2.4 m × 13.5 m vertical refractory riser duct, CY-701A drying cyclone (Ø 3.8 m × 8.0 m), CY-701B preheating cyclone (Ø 3.4 m × 7.6 m), AL-701A/B double-flap rotary airlocks.
-- **Nozzles:** Kiln exhaust hot gas duct (Ø 2.2 m) with expansion bellows into riser base, MF-701 cake feed chute from SC-701, tangential cyclone scroll inlets, top vortex-finder gas outlets, bottom AL-701A/B airlock chutes into CY-701B & KH-801, continuous gas duct to ESP-701.
-- **Materials:** Insulated dark flue-gas steel (`flueDuct`), stainless thermal expansion bellows & vortex finders (`stainlessBright`), industrial blue fluffer/airlocks (`andritzBlue`), yellow counterweight arms & red weights (`safetyYellow`, `pumpRed`).
-- **Checklist:**
-  - [x] Detailed MF-701 cutaway cage mill with top feed hopper, side finned drive motor + belt guard, spinning pinned rotor, and clean duct transition into the flash riser.
-  - [x] Realistic CY-701A & CY-701B cyclones with rectangular tangential scroll inlet boxes, circumferential stiffening rings, flanged top covers, cutaway inner vortex finders, cone wear-plates, and detailed AL-701A/B double-flap airlocks with counterweight lever arms.
-  - [x] Clean mitered/swept duct elbows with flange collars, corrugated stainless thermal expansion bellows, and support steel brackets tying riser and cyclones to the tower frame.
+### 11. `TK-051` — Raw Green Liquor Tank & ANDRITZ TurboMix™ Agitators (`site/equipment/tk051_raw_gl_tank.js`)
+- **Score:** `7 / 10` (`P1 P2 P3 P4 P5 P7 P8` pass; missing `P6 P9 P10`)
+- **ANDRITZ References (ANDRITZ):**
+  - Agitator page: https://www.andritz.com/products-en/pulp-and-paper/paper-production/stock-preparation/agitators
+  - Image 1 (ANDRITZ): `research/TK-051/andritz_turbomix_1.jpg` (https://www.andritz.com/resource/image/71818/keyvisual-highres/xs/1/pp-pulpmixing-turbomix-closeup.jpg)
+- **Key Dimensions & ANDRITZ Features:** Ø 10.4 m × 13.2 m insulated tank on concrete ring wall with anchor chairs, corrugated aluminum cladding with vertical & circumferential seams, twin side-entry TurboMix™ 3-blade agitators (`AG-051A/B`) with belt-drive guards & cartridge seals, spiral stair & roof handrails.
 
-## 16. `ESP-701` — 2-Field Dry ESP & 32 m Flue Stack (`src/equipment/esp701_esp_stack.js`)
-- **Dimensions:** 9.2 × 7.2 × 7.4 m casing (elevated +2.8 m) with 2 pyramidal hoppers, TR-701A/B HV transformer-rectifiers, SC-703 dust return screw -> KH-801, FN-701 250 kW ID fan, and 32 m tapered stack ST-701 (Ø 3.0 m base → Ø 2.16 m crown) + CEMS shelter.
-- **Nozzles:** West tapered inlet transition plenum with gas distribution screen, East tapered outlet plenum -> FN-701 scroll volute -> ST-701 base breeching, 2× bottom dust hopper outlets -> SC-703 screw, CEMS probe port at +17.5 m.
-- **Materials:** Insulated flue-gas casing (`flueDuct`), galvanized collecting plates (`espPlate`), amber-copper HV discharge frames (`espElectrode`), brown porcelain HV insulators (`porcelainHV`), brushed stainless stack with red/white aviation bands (`pumpRed`, `couplingWhite`).
-- **Checklist:**
-  - [x] External vertical casing buckstay stiffener ribs, tapered West inlet & East outlet transition pyramids (no abrupt flat box cuts), insulated HV bushing penthouses with porcelain insulators, TR-701A/B cooling fins, and roof safety handrails.
-  - [x] Cutaway clearly reveals perforated gas distribution screen, 2 fields × 7 collecting plates, 6 amber HV discharge electrode frames, and side rapping hammer shafts + drive motors.
-  - [x] Detailed FN-701 radial scroll ID fan (inlet damper louver box, discharge transition duct, pillow-block shaft, finned 250 kW motor on concrete plinth) and ST-701 32 m stack (flanged base ring with anchor bolts, +17.5 m CEMS grating platform with handrails, heated umbilical hose to CEMS shelter with AC unit, aviation beacons).
+### 12. `TK-102` — Weak Wash Storage Tank & ANDRITZ ACP Pumps (`site/equipment/tk102_weak_wash_tank.js`)
+- **Score:** `7 / 10` (`P1 P2 P3 P4 P5 P7 P8` pass; missing `P6 P9 P10`)
+- **ANDRITZ References (ANDRITZ):**
+  - Pumps page: https://www.andritz.com/products-en/pumps/end-suction
+  - Plant photo: `research/XF-051A/andritz_recaust_2.jpg`
+- **Key Dimensions & ANDRITZ Features:** Ø 9.2 m × 12.6 m insulated tank, seamed aluminum cladding, 1+1 ANDRITZ ACP centrifugal pump skids (`P-102A/B`) with Plan 53A seal flush loops, bolted DN600 davit manway, gooseneck vent, overflow standpipe.
 
-## 17. `KL-801` — 52 m Rotary Lime Kiln & LimeCool™ (`src/equipment/kl801_rotary_kiln.js`)
-- **Dimensions:** 52.0 m × Ø 4.2 m OD steel shell sloped 2.2° (hot end +4.8 m, feed end +6.8 m) on 4 concrete piers, central DR-801 girth gear + 250 kW main & diesel pony drive, 10-chamber LC-801 LimeCool™ sector coolers, IR-801 shell scanner, KH-801 feed hood.
-- **Nozzles:** Hot discharge end sealing ring into FH-801, feed end sealing ring into KH-801, 10× LimeCool™ peripheral scoop/air ports, girth-gear lubrication spray hood.
-- **Materials:** Heat-resistant matte dark kiln shell (`kilnShell`), polished forged steel riding tyres & trunnion rollers (`kilnTire`), 2-layer terracotta & pale refractory brick (`refractoryBrick`, `refractoryBackup`), glowing 1,080 °C lime bed (`hotLimeGlow`), concrete piers (`concreteDark`).
-- **Checklist:**
-  - [x] 4 stepped concrete piers with chamfered plinth caps, twin forged steel trunnion rollers seated in gusseted pillow-block housings with lube lines & gauges, hydraulic axial thrust roller on Pier #2, and tire keeper blocks/lugs on all 4 riding rings.
-  - [x] Cutaway exposes 2-layer staggered refractory brick lining, discharge retaining dam ring, tumbling brick lifters, calcining white-to-glowing lime bed, and animated multi-zone 1,800 °C flame.
-  - [x] Detailed DR-801 drive station (spur pinion meshing with 24-tooth girth gear, lube spray hood, parallel-shaft reducer, finned 250 kW main motor + red diesel emergency pony engine with exhaust stack), LC-801 10-tube coolers with scoop chutes, overlapping 16-leaf end air seals, and IR-801 shell scanner bar.
+### 13. `TK-101` — Clarified Green Liquor Tank & ANDRITZ ACP Pumps (`site/equipment/tk101_clean_gl_tank.js`)
+- **Score:** `7 / 10` (`P1 P2 P3 P4 P5 P7 P8` pass; missing `P6 P9 P10`)
+- **ANDRITZ References (ANDRITZ):**
+  - Plant photo: `research/XF-051A/andritz_recaust_2.jpg`
+  - Pumps page: https://www.andritz.com/products-en/pumps/end-suction
+- **Key Dimensions & ANDRITZ Features:** Ø 11.2 m × 14.0 m insulated tank (~1,380 m³), seamed aluminum cladding, 1+1 ANDRITZ ACP pump skids (`P-101A/B`), dip-pipe, vortex breaker, spiral stair, roof guardrails.
 
-## 18. `FH-801` — Firing Hood, LimeFire™ Burner & Lump Crusher (`src/equipment/fh801_burner_crusher.js`)
-- **Dimensions:** Refractory firing hood (3.0×4.8×4.5 m), retractable BNR-801 multi-fuel burner lance (4.2 m) on +3.2 m trolley rails, FN-802 primary air fan, Nat. Gas / NCG / Tall Oil Pitch trains, ground-level cutaway CR-801 toothed lump crusher (2.4×1.9×2.2 m).
-- **Nozzles:** Circular kiln nose seal collar, primary air windbox inlet from FN-802, Nat. Gas DN200 flanged train, NCG orange flanged train, steam-traced Tall Oil Pitch train, armored sight-glass viewports, UV flame scanner tube, bottom hot lime drop chute into CR-801.
-- **Materials:** Refractory-lined kiln shell steel (`kilnShell`), bright stainless burner lance & braided flex hoses (`stainlessBright`), industrial blue trolley/fan/crusher (`andritzBlue`), fuel yellow gas train (`fuelGasYellow`), pitch brown traced line (`pitchBrown`), glowing hot lime (`hotLimeGlow`).
-- **Checklist:**
-  - [x] Firing hood upgraded with external steel buckstay stiffener ribs, armored hinged inspection door with glowing sight port, top lifting lugs, kiln nose seal collar, and clean refractory discharge hopper funneling straight into CR-801.
-  - [x] Detailed BNR-801 burner trolley with 4 flanged rail wheels riding on I-beam rails, windbox diffuser housing, braided flex hoses, multi-fuel valve trains (shutoff valves, pressure gauges, double-block-and-bleed), UV flame scanner tube, and FN-802 scroll blower + finned motor.
-  - [x] Detailed cutaway CR-801 lump crusher with flanged grizzly/feed throat, heavy bearing pillow blocks, spinning toothed breaker shaft + anvil teeth, finned drive motor + belt guard, tramp-iron relief cylinders, and enclosed discharge chute to CV-801.
+### 14. `E-101` — Green Liquor Steam Heater / Cooler (`site/equipment/e101_gl_heater.js`)
+- **Score:** `7 / 10` (`P1 P2 P3 P4 P6 P7 P8` pass; missing `P5 P9 P10`)
+- **ANDRITZ References (ANDRITZ):**
+  - Recausticizing page: https://www.andritz.com/products-en/pulp-and-paper/pulp-production/kraft-pulp/white-liquor-plants/recausticizing
+- **Key Dimensions & ANDRITZ Features:** TEMA BEM shell-and-tube Ø 0.95 m × 4.6 m, Duplex 2205 tube bundle & brass baffles, curved gusseted saddles, flanged `TCV-101` control valve, `V-101` condensate flash pot, maintenance access step/platform.
 
-## 19. `BN-901/902` — Reburned & Makeup Lime Bins & Bucket Elevator (`src/equipment/bn901_lime_bins.js`)
-- **Dimensions:** CV-801 armored drag conveyor, BE-901 24 m cutaway bucket elevator, BN-901 reburned CaO silo (Ø 5.6×13.6 m, 330 m³), BN-902 makeup lime silo (Ø 4.4×12.2 m, 140 m³) + BL-902 pneumatic blower, SC-901 collecting screw, vertical lift casing & CV-901 closed-loop overhead conveyor -> BN-201.
-- **Nozzles:** CV-801 boot inlet -> BE-901, BE-901 head discharge chute -> BN-901 roof, BL-902 pneumatic fill pipe -> BN-902 roof, top DC-901A/B pulse-jet baghouses, bottom vibrating bin activators & rotary airlocks -> SC-901 -> CV-901 -> BN-201.
-- **Materials:** Insulated aluminum cladding (`aluminumClad`), 316L stainless elevator casing & cones (`stainless`, `stainlessDark`), industrial blue drives/baghouses/conveyor (`andritzBlue`), white granular CaO (`quicklimeCaO`), glowing hot lime buckets (`hotLimeGlow`).
-- **Checklist:**
-  - [x] Detailed BE-901 24 m bucket elevator with flanged casing seam rings every 3 m, boot take-up tensioning screws + inspection door, cutaway revealing chain & 14 deep-scooped buckets, head pulley hood with finned drive motor + backstop + maintenance platform.
-  - [x] Detailed BN-901 & BN-902 silos with X-braced steel support legs + baseplates, 60° mass-flow cones with vibrating bin activators & rotary valves, roof perimeter handrails + DC-901A/B baghouses with pulse valves & exhaust stacks, and BL-902 acoustic blower skid with truck Camlock fill station.
-  - [x] Detailed CV-801 armored drag chain casing with drive/tail housings, SC-901 collecting screw with bolted cover flanges, and CV-901 enclosed overhead bridge conveyor with drive head & flanged drop spout into BN-201.
+### 15. `BN-201` — Reburned Lime Day Silo, Baghouse & Weigh-Screw (`site/equipment/bn201_day_silo.js`)
+- **Score:** `7 / 10` (`P1 P2 P4 P5 P6 P7 P8` pass; missing `P3 P9 P10`)
+- **ANDRITZ References (ANDRITZ):**
+  - Recausticizing page: https://www.andritz.com/products-en/pulp-and-paper/pulp-production/kraft-pulp/white-liquor-plants/recausticizing
+- **Key Dimensions & ANDRITZ Features:** Ø 4.6 m × 6.4 m insulated silo on +13.8 m deck, `DC-201` pulse-jet baghouse, bolted roof manway & PRV hatch, aeration pads, rotary airlock, 4-load-cell `WT-201` weigh-screw `SC-201`.
+
+### 16. `V-402A/B` — Filter Auxiliaries, Blowers & Wash Tanks (`site/equipment/v402_filter_auxiliaries.js`)
+- **Score:** `7 / 10` (`P1 P2 P4 P5 P6 P7 P8` pass; missing `P3 P9 P10`)
+- **ANDRITZ References (ANDRITZ):**
+  - LimeWhite-H page: https://www.andritz.com/products-en/pulp-and-paper/pulp-production/kraft-pulp/white-liquor-plants/limewhite
+- **Key Dimensions & ANDRITZ Features:** `V-402A/B` filtrate receivers with demister pads & inspection manways, `TK-404A/B` agitated wash tanks, `V-401` rotary-lobe blowers with silencers & yellow belt guards, `P-401/402` ACP pumps.
+
+### 17. `TK-501` — White Liquor Storage Tank & ANDRITZ ACP Pumps (`site/equipment/tk501_white_liquor_tank.js`)
+- **Score:** `7 / 10` (`P1 P2 P3 P4 P5 P7 P8` pass; missing `P6 P9 P10`)
+- **ANDRITZ References (ANDRITZ):**
+  - Plant photo: `research/XF-051A/andritz_recaust_2.jpg`
+- **Key Dimensions & ANDRITZ Features:** Ø 12.2 m × 14.4 m insulated storage tank (~1,680 m³), seamed aluminum cladding, 1+1 `P-501A/B` ACP pumps, `AT-501` alkali titrator analyzer cabinet with sunhood & sample cooler.
+
+### 18. `TK-601` — Lime Mud Storage Tank, Agitator & Pumps (`site/equipment/tk601_lime_mud_tank.js`)
+- **Score:** `7 / 10` (`P1 P2 P3 P4 P5 P7 P8` pass; missing `P6 P9 P10`)
+- **ANDRITZ References (ANDRITZ):**
+  - Agitator photo: `research/TK-051/andritz_turbomix_1.jpg`
+- **Key Dimensions & ANDRITZ Features:** Ø 11.4 m × 13.6 m insulated tank (~1,390 m³), seamed aluminum cladding, trussed `AG-601` top agitator bridge with handrails & finned gearmotor, 1+1 `P-601A/B` slurry pumps.
+
+### 19. `BN-901/902` — Reburned & Fresh Lime Silos, Bucket Elevator & Conveyors (`site/equipment/bn901_lime_bins.js`)
+- **Score:** `7 / 10` (`P1 P2 P3 P4 P6 P7 P8` pass; missing `P5 P9 P10`)
+- **ANDRITZ References (ANDRITZ):**
+  - Kiln & Silo photo: `research/KL-801/andritz_limekiln_1.jpg`
+- **Key Dimensions & ANDRITZ Features:** Tall white/silver lime silos (`BN-901/902`) with X-braced legs, vibrating bin activators, full-height `BE-901` bucket elevator with head-house crane & flanged casing rings, caged stair tower access to silo roof, `CV-901` drag/screw conveyor, `BL-902` pneumatic blower skid.
+
+### 20. `PR-100` — Pipe Racks, Process Headers, Elbows, Valves & Supports (`site/equipment/piping_racks.js`)
+- **Score:** `6 / 10` (`P1 P2 P3 P6 P7 P8` pass; missing `P4 P5 P9 P10`)
+- **ANDRITZ References (ANDRITZ):**
+  - Plant photo: `research/XF-051A/andritz_limegreen_1.jpg`
+- **Key Dimensions & ANDRITZ Features:** Main East-West multi-tier steel pipe rack spine on concrete pedestals, color-coded insulated/bare headers with swept 1.5D elbows, PN16 bolted flanges, flanged gate/butterfly/control valves with handwheels & pneumatic actuators, pipe shoes & U-bolt guides, maintenance catwalk access, pipe-rack bay plaques.
+
+### 21. `ST-100` — Platforms, Grating, Stairs, Caged Ladders & Foundations (`site/equipment/platforms_stairs.js`)
+- **Score:** `6 / 10` (`P1 P2 P3 P4 P7 P8` pass; missing `P5 P6 P9 P10`)
+- **ANDRITZ References (ANDRITZ):**
+  - Plant photo: `research/KL-801/andritz_limekiln_1.jpg`, `research/XF-051A/andritz_limegreen_1.jpg`
+- **Key Dimensions & ANDRITZ Features:** HEB/IPE structural steel bents on concrete anchor pedestals, galvanized bar-grating walkways with realistic perforated grating PBR texture, safety-yellow handrails with mid-rails & kickplates, industrial stair flights with anti-slip treads, caged vertical ladders, area elevation plaques.
+
+### 22. `IC-100` — Field Instruments, Cable Trays & Safety Stations (`site/equipment/ic_safety.js`)
+- **Score:** `6 / 10` (`P1 P2 P3 P4 P6 P7` pass; missing `P5 P8 P9 P10`)
+- **ANDRITZ References (ANDRITZ):**
+  - Plant photo: `research/XF-051A/andritz_limegreen_1.jpg`
+- **Key Dimensions & ANDRITZ Features:** Overhead perforated galvanized cable trays along pipe racks & platforms, local DCS/PLC field panels & junction boxes with sunhoods, emergency eyewash/safety shower stations, area safety & tag signs.

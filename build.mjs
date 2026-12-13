@@ -26,7 +26,7 @@ const fastMode = process.argv.includes('--fast');
 
 async function build() {
   const bundle = await rollup({
-    input: path.join(baseDir, 'src/main.js'),
+    input: path.join(baseDir, 'site/main.js'),
     plugins: [threeResolver],
     treeshake: true,
     onwarn(w, warn) {
@@ -50,12 +50,11 @@ async function build() {
   fs.mkdirSync(siteDir, { recursive: true });
   const siteIndex = path.join(siteDir, 'index.html');
   const rootPlant = path.join(baseDir, 'plant.html');
-  fs.writeFileSync(siteIndex, outHtml, 'utf8');
   fs.writeFileSync(rootPlant, outHtml, 'utf8');
   if (fs.existsSync(artifactDir)) {
     fs.writeFileSync(path.join(artifactDir, 'plant.html'), outHtml, 'utf8');
   }
-  console.log(`Built site/index.html & plant.html (${(outHtml.length / 1024).toFixed(1)} KB, fast=${fastMode})`);
+  console.log(`Built standalone plant.html from site/main.js (${(outHtml.length / 1024).toFixed(1)} KB, fast=${fastMode})`);
 }
 
 build().catch(err => { console.error(err); process.exit(1); });
