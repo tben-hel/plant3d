@@ -99,7 +99,105 @@ function makeCakeTexture() {
   return t;
 }
 
-export function makeSignTexture(title, sub, bg = '#135ca8', fg = '#ffffff') {
+function makePaintedMetalTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#e8ecf0';
+  ctx.fillRect(0, 0, 256, 256);
+  // Subtle industrial powder-coat grain + panel-edge ambient occlusion
+  for (let i = 0; i < 2400; i++) {
+    const v = 224 + Math.floor((Math.random() - 0.5) * 20);
+    ctx.fillStyle = `rgb(${v},${v},${v})`;
+    ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+  }
+  const gTop = ctx.createLinearGradient(0, 0, 0, 24);
+  gTop.addColorStop(0, 'rgba(30,38,48,0.22)');
+  gTop.addColorStop(1, 'rgba(30,38,48,0)');
+  ctx.fillStyle = gTop;
+  ctx.fillRect(0, 0, 256, 24);
+  const gBot = ctx.createLinearGradient(0, 232, 0, 256);
+  gBot.addColorStop(0, 'rgba(30,38,48,0)');
+  gBot.addColorStop(1, 'rgba(30,38,48,0.22)');
+  ctx.fillStyle = gBot;
+  ctx.fillRect(0, 232, 256, 24);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(2, 2);
+  return t;
+}
+
+function makeRubberTexture() {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#2d3239';
+  ctx.fillRect(0, 0, 128, 128);
+  for (let y = 0; y < 128; y += 8) {
+    ctx.fillStyle = 'rgba(12,15,20,0.45)';
+    ctx.fillRect(0, y, 128, 2);
+    ctx.fillStyle = 'rgba(95,105,118,0.20)';
+    ctx.fillRect(0, y + 2, 128, 1);
+  }
+  for (let i = 0; i < 900; i++) {
+    const v = 38 + Math.floor(Math.random() * 24);
+    ctx.fillStyle = `rgb(${v},${v + 2},${v + 4})`;
+    ctx.fillRect(Math.random() * 128, Math.random() * 128, 2, 2);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(4, 4);
+  return t;
+}
+
+export function makeNameplateTexture(tag, model = 'ANDRITZ White Liquor Plant', spec = '316L / Duplex 2205 · PN16') {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 220;
+  const ctx = c.getContext('2d');
+  // Brushed stainless steel plate background with subtle border AO
+  const grad = ctx.createLinearGradient(0, 0, 512, 220);
+  grad.addColorStop(0, '#d7dde3');
+  grad.addColorStop(0.5, '#edf1f5');
+  grad.addColorStop(1, '#c5cdd6');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 512, 220);
+  // Outer recessed bezel
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 8;
+  ctx.strokeRect(6, 6, 500, 208);
+  // Official ANDRITZ blue top header band
+  ctx.fillStyle = '#0075be';
+  ctx.fillRect(14, 14, 484, 52);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 30px Arial, Helvetica, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('ANDRITZ', 30, 41);
+  ctx.font = 'bold 18px Arial, Helvetica, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#e0f2fe';
+  ctx.fillText('PULP & PAPER · WLP', 482, 41);
+  // Bold Equipment Tag
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 58px Arial, Helvetica, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(tag, 256, 114, 468);
+  // Divider rule
+  ctx.fillStyle = '#64748b';
+  ctx.fillRect(28, 150, 456, 2);
+  // Model + Spec line
+  ctx.fillStyle = '#1e293b';
+  ctx.font = 'bold 20px Arial, Helvetica, sans-serif';
+  ctx.fillText(model, 256, 173, 468);
+  ctx.fillStyle = '#475569';
+  ctx.font = '16px monospace';
+  ctx.fillText(spec, 256, 198, 468);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+export function makeSignTexture(title, sub, bg = '#0075be', fg = '#ffffff') {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 148;
   const ctx = c.getContext('2d');
@@ -129,40 +227,57 @@ export function createFactoryMaterials() {
   const brushedTex = makeBrushedTexture();
   const gratingTex = makeGratingTexture();
   const cakeTex = makeCakeTexture();
+  const paintedTex = makePaintedMetalTexture();
+  const rubberTex = makeRubberTexture();
 
   const concrete = new THREE.MeshStandardMaterial({
     color: 0xb4bac0,
     map: concreteTex,
+    bumpMap: concreteTex,
+    bumpScale: 0.025,
     roughness: 0.90,
     metalness: 0.04,
   });
 
   const concreteDark = new THREE.MeshStandardMaterial({
     color: 0x7c848c,
+    map: concreteTex,
+    bumpMap: concreteTex,
+    bumpScale: 0.022,
     roughness: 0.92,
     metalness: 0.05,
   });
 
   const asphalt = new THREE.MeshStandardMaterial({
     color: 0x525860,
+    bumpMap: concreteTex,
+    bumpScale: 0.018,
     roughness: 0.94,
     metalness: 0.03,
   });
 
   const structuralSteel = new THREE.MeshStandardMaterial({
     color: 0x3b4958,
+    map: paintedTex,
+    bumpMap: paintedTex,
+    bumpScale: 0.01,
     metalness: 0.62,
     roughness: 0.44,
   });
 
   const steelLight = new THREE.MeshStandardMaterial({
     color: 0x627284,
+    map: paintedTex,
+    bumpMap: paintedTex,
+    bumpScale: 0.01,
     metalness: 0.65,
     roughness: 0.40,
   });
 
   const grating = new THREE.MeshStandardMaterial({
     map: gratingTex,
+    bumpMap: gratingTex,
+    bumpScale: 0.03,
     color: 0x9aa6b2,
     metalness: 0.72,
     roughness: 0.42,
@@ -171,8 +286,9 @@ export function createFactoryMaterials() {
 
   const safetyYellow = new THREE.MeshStandardMaterial({
     color: 0xeab308,
+    map: paintedTex,
     metalness: 0.25,
-    roughness: 0.38,
+    roughness: 0.36,
   });
 
   const safetyGreen = new THREE.MeshStandardMaterial({
@@ -191,77 +307,98 @@ export function createFactoryMaterials() {
   });
 
   const aluminumClad = new THREE.MeshStandardMaterial({
-    color: 0xd8dee4,
+    color: 0xdce2e8,
     map: claddingTex,
     bumpMap: claddingTex,
-    bumpScale: 0.015,
+    bumpScale: 0.022,
     metalness: 0.78,
-    roughness: 0.32,
+    roughness: 0.30,
     side: THREE.DoubleSide,
   });
 
   const stainless = new THREE.MeshStandardMaterial({
-    color: 0xd2d8de,
+    color: 0xd4dae0,
     map: brushedTex,
+    bumpMap: brushedTex,
+    bumpScale: 0.012,
     metalness: 0.85,
-    roughness: 0.28,
+    roughness: 0.27,
     side: THREE.DoubleSide,
   });
 
   const stainlessDark = new THREE.MeshStandardMaterial({
     color: 0x939da8,
     map: brushedTex,
+    bumpMap: brushedTex,
+    bumpScale: 0.014,
     metalness: 0.86,
-    roughness: 0.36,
+    roughness: 0.35,
     side: THREE.DoubleSide,
   });
 
   const stainlessBright = new THREE.MeshStandardMaterial({
-    color: 0xe6ebf0,
+    color: 0xe8edf2,
+    map: brushedTex,
     metalness: 0.90,
-    roughness: 0.20,
+    roughness: 0.19,
   });
 
   const saddleBlue = new THREE.MeshStandardMaterial({
-    color: 0x2d3f56,
+    color: 0x264462,
+    map: paintedTex,
+    bumpMap: paintedTex,
+    bumpScale: 0.012,
     metalness: 0.45,
-    roughness: 0.46,
+    roughness: 0.42,
   });
 
+  // Signature ANDRITZ Industrial Blue (#0075be) with powder-coat PBR grain & AO
   const andritzBlue = new THREE.MeshStandardMaterial({
-    color: 0x1a6db8,
-    metalness: 0.36,
-    roughness: 0.36,
+    color: 0x0075be,
+    map: paintedTex,
+    bumpMap: paintedTex,
+    bumpScale: 0.012,
+    metalness: 0.38,
+    roughness: 0.34,
   });
 
   const andritzBlueDark = new THREE.MeshStandardMaterial({
-    color: 0x124d85,
-    metalness: 0.42,
-    roughness: 0.42,
+    color: 0x00548c,
+    map: paintedTex,
+    bumpMap: paintedTex,
+    bumpScale: 0.012,
+    metalness: 0.44,
+    roughness: 0.40,
   });
 
   const feedSkyBlue = new THREE.MeshStandardMaterial({
     color: 0x5c9be0,
+    map: paintedTex,
     metalness: 0.34,
     roughness: 0.36,
   });
 
   const pumpRed = new THREE.MeshStandardMaterial({
     color: 0xb91c1c,
+    map: paintedTex,
     metalness: 0.38,
-    roughness: 0.40,
+    roughness: 0.38,
   });
 
   const cabinetGrey = new THREE.MeshStandardMaterial({
     color: 0xcbd2da,
+    map: paintedTex,
     metalness: 0.32,
-    roughness: 0.46,
+    roughness: 0.44,
   });
 
   const darkRubber = new THREE.MeshStandardMaterial({
-    color: 0x272c33,
-    metalness: 0.12,
-    roughness: 0.82,
+    color: 0x2a3038,
+    map: rubberTex,
+    bumpMap: rubberTex,
+    bumpScale: 0.02,
+    metalness: 0.10,
+    roughness: 0.84,
   });
 
   const brass = new THREE.MeshStandardMaterial({

@@ -1,7 +1,41 @@
 import * as THREE from 'three';
-import { makeSignTexture } from '../core/materials.js';
+import { makeSignTexture, makeNameplateTexture } from '../core/materials.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
+
+/**
+ * Physical 3D riveted stainless ANDRITZ equipment nameplate + tag plaque.
+ * Includes brushed backing plate, 4 corner rivets, and high-contrast ANDRITZ nameplate face.
+ */
+export function addEquipmentNameplate(parent, { tag, model, spec, pos = [0, 1.5, 0], rotY = 0, rotX = 0, width = 1.15, height = 0.50 }, mats) {
+  const np = new THREE.Group();
+  np.position.set(pos[0], pos[1], pos[2]);
+  np.rotation.set(rotX, rotY, 0);
+  // Stainless backing plate
+  const back = new THREE.Mesh(new THREE.BoxGeometry(width + 0.04, height + 0.04, 0.025), mats.stainlessDark || mats.stainless);
+  np.add(back);
+  // Printed ANDRITZ nameplate face
+  const faceMat = new THREE.MeshStandardMaterial({
+    map: makeNameplateTexture(tag, model, spec),
+    roughness: 0.34,
+    metalness: 0.45,
+  });
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(width, height), faceMat);
+  face.position.z = 0.014;
+  np.add(face);
+  // 4 stainless corner rivets
+  const rGeo = new THREE.CylinderGeometry(0.012, 0.012, 0.012, 8);
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) {
+      const rv = new THREE.Mesh(rGeo, mats.stainlessBright || mats.stainless);
+      rv.rotation.x = Math.PI / 2;
+      rv.position.set(sx * (width * 0.46), sy * (height * 0.43), 0.016);
+      np.add(rv);
+    }
+  }
+  parent.add(np);
+  return np;
+}
 
 export function addLinkCylinder(parent, p1Arr, p2Arr, r1, r2, mat) {
   const a = new THREE.Vector3(...p1Arr);

@@ -16,12 +16,12 @@
 
 ---
 
-## Scoreboard (0 / 22 at 10/10 — Baseline Audit)
+## Scoreboard (1 / 22 at 10/10)
 
 | # | Tag | Equipment | Module (`site/equipment/`) | Score | Missing Checks |
 |---|---|---|---|---|---|
 | 1 | `KL-801` | ANDRITZ LimeKiln™ + LimeCool™ | `kl801_rotary_kiln.js` | **6 / 10** | P1 (52m vs 80m), P3, P9, P10 |
-| 2 | `FL-701` | ANDRITZ LimeDry-H™ Mud Filter | `fl701_limedry_filter.js` | **6 / 10** | P3 (double doors), P6 (blue frame + SS vat), P9, P10 |
+| 2 | `FL-701` | ANDRITZ LimeDry-H™ Mud Filter | `fl701_limedry_filter.js` | **10 / 10** | None (P1–P10 verified) |
 | 3 | `FL-401A/B` | ANDRITZ LimeWhite-H™ WL Disc Filters | `fl401_limewhite_filters.js` | **6 / 10** | P3 (row of hinged manways), P8 (braided flex hoses), P9, P10 |
 | 4 | `ESP-701` | ANDRITZ Dry ESP + ID Fan + Stack | `esp701_esp_stack.js` | **6 / 10** | P3 (hopper doors), P6 (waffle grid ribs), P9, P10 |
 | 5 | `FD-701` | ANDRITZ LimeFlash-H™ Flash Dryer | `fd701_flash_dryer.js` | **6 / 10** | P3, P5, P9, P10 |
@@ -57,13 +57,14 @@
 - **Renders:** `renders/KL-801/2026-12-13_score6.png`
 
 ### 2. `FL-701` — ANDRITZ LimeDry-H™ Lime Mud Vacuum Disc Filter (`site/equipment/fl701_limedry_filter.js`)
-- **Score:** `6 / 10` (`P1 P2 P4 P5 P7 P8` pass; missing `P3 P6 P9 P10`)
+- **Score:** `10 / 10` (`P1–P10` all verified against ANDRITZ LimeDry-H™ reference)
 - **ANDRITZ References (ANDRITZ):**
   - Product page: https://www.andritz.com/products-en/pulp-and-paper/pulp-production/kraft-pulp/white-liquor-plants/limedry-h-system
   - Image 1 (ANDRITZ): `research/FL-701/andritz_limedry_h_1.jpg` (https://www.andritz.com/resource/image/492412/keyvisual-highres/xs/2/pp-krp-limeline-limedry-h-1.png)
   - Image 2 (ANDRITZ): `research/FL-701/andritz_limedry_h_2.jpg` (https://www.andritz.com/resource/image/488152/keyvisual-highres/xs/2/ldh-v2-still-images-no-bg-v02-01.png)
   - Image 3 (ANDRITZ): `research/FL-701/andritz_limedry_analyzer_3.jpg` (https://www.andritz.com/resource/image/678346/keyvisual-highres/xs/1/aa-sps-image1-smart-limedry-solids-analyzer-1.jpg)
-- **Key Dimensions & ANDRITZ Features:** Signature ANDRITZ blue H-beam structural frame (`#0075be`), brushed stainless steel vat & pitched hood with 4 pairs of hinged double maintenance doors on both sides, prominent cylindrical stainless filtrate/vacuum valve head with bolted end cover & vertical drop pipe, hanging black rubber wash/spray hoses along side rail, oscillating hollow center shaft, Smart LimeDry Solids Analyzer over discharge conveyor, `ANDRITZ LimeDry-H` nameplate.
+- **Key Dimensions & ANDRITZ Features:** Signature ANDRITZ blue H-beam structural frame (`#0075be`), brushed stainless steel vat & pitched hood with 4 pairs of hinged double maintenance doors on both sides, prominent cylindrical stainless filtrate/vacuum valve head with 16-bolt end cover & vertical barometric drop pipe, hanging black rubber wash/spray hoses along side rail, oscillating hollow center shaft, Smart LimeDry Solids Analyzer over discharge conveyor, riveted 3D `ANDRITZ LimeDry-H` stainless nameplate.
+- **Renders:** Before `renders/FL-701/2026-12-13_score6.png` → After `renders/FL-701/2026-12-13_score10.png`
 
 ### 3. `FL-401A/B` — ANDRITZ LimeWhite-H™ Pressurized White Liquor Disc Filters (`site/equipment/fl401_limewhite_filters.js`)
 - **Score:** `6 / 10` (`P1 P2 P4 P5 P6 P7` pass; missing `P3 P8 P9 P10`)
