@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { ELEV, POS } from '../core/layout.js';
 import { makeSignTexture } from '../core/materials.js';
-import { addLinkCylinder } from './_shared.js';
+import { addLinkCylinder, addEquipmentNameplate } from './_shared.js';
 
 export function buildESP701EspAndStack(mats, cad = null) {
   const espGroup = new THREE.Group();
@@ -23,12 +23,28 @@ export function buildESP701EspAndStack(mats, cad = null) {
   espSouthCut.castShadow = true;
   espGroup.add(backWall, topRoof, leftEnd, rightEnd, espSouthCut);
 
-  // External Vertical Buckstay Structural Stiffener Ribs on North, East & West walls + Tapered Inlet/Outlet Transition Plenums!
+  // External Waffle-Grid Buckstay + Horizontal Stiffener Ribs (matching ANDRITZ Dry ESP photo!) + Tapered Plenums!
   for (let bx = -3.8; bx <= 3.85; bx += 1.9) {
     const ribN = new THREE.Mesh(new THREE.BoxGeometry(0.18, eH + 0.1, 0.24), mats.structuralSteel);
     ribN.position.set(bx, eBaseY + eH / 2, -eD / 2 - 0.14);
-    backWall.add(new THREE.Object3D()); // keep structural rib attached to espGroup
     espGroup.add(ribN);
+  }
+  for (let by = eBaseY + 1.4; by <= eBaseY + eH - 0.8; by += 1.85) {
+    const hRibN = new THREE.Mesh(new THREE.BoxGeometry(eW + 0.24, 0.14, 0.22), mats.steelLight);
+    hRibN.position.set(0, by, -eD / 2 - 0.12);
+    const hRibW = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, eD + 0.24), mats.steelLight);
+    hRibW.position.set(-eW / 2 - 0.12, by, 0);
+    const hRibE = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, eD + 0.24), mats.steelLight);
+    hRibE.position.set(eW / 2 + 0.12, by, 0);
+    espGroup.add(hRibN, hRibW, hRibE);
+  }
+  // Bolted Hinged Casing Inspection Doors on West & East end walls
+  for (const dx of [-eW / 2 - 0.12, eW / 2 + 0.12]) {
+    const door = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.35, 0.88), mats.stainlessDark);
+    door.position.set(dx, eBaseY + 1.15, 2.1);
+    const latch = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.22, 0.08), mats.safetyYellow);
+    latch.position.set(dx + (dx < 0 ? -0.04 : 0.04), eBaseY + 1.15, 1.78);
+    espGroup.add(door, latch);
   }
   // Tapered Pyramidal West Inlet & East Outlet Transition Plenums (realistic industrial ESP silhouette!)
   const westPlenum = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 3.6, 1.85, 4), mats.flueDuct);
@@ -99,12 +115,23 @@ export function buildESP701EspAndStack(mats, cad = null) {
     espGroup.add(tr, rapMotor);
   }
 
+  // Ribbed Pyramidal Dust Hoppers + Bolted Hopper Poke/Inspection Doors!
   for (const hx of [-2.1, 2.1]) {
     const hop = new THREE.Mesh(new THREE.ConeGeometry(2.4, 2.2, 4), mats.stainlessDark);
     hop.rotation.x = Math.PI;
     hop.rotation.y = Math.PI / 4;
     hop.position.set(hx, 1.75, 0);
     espGroup.add(hop);
+    for (const [hy, hw] of [[2.25, 2.85], [1.55, 1.85]]) {
+      const hBand = new THREE.Mesh(new THREE.BoxGeometry(hw, 0.10, hw), mats.structuralSteel);
+      hBand.position.set(hx, hy, 0);
+      espGroup.add(hBand);
+    }
+    // Hopper hinged inspection door on front/south face
+    const hDoor = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.48, 0.08), mats.stainlessBright);
+    hDoor.position.set(hx, 1.85, 1.18);
+    hDoor.rotation.x = 0.55;
+    espGroup.add(hDoor);
   }
 
   const khLocalX = (POS.KL801.xFeed + 1.0) - POS.ESP701.x;
@@ -119,19 +146,39 @@ export function buildESP701EspAndStack(mats, cad = null) {
     }
   }
 
+  // Physical Riveted 3D ANDRITZ Stainless Nameplates on ESP-701 Casing & ST-701 Stack Base
+  addEquipmentNameplate(espGroup, {
+    tag: 'ESP-701',
+    model: 'ANDRITZ Dry ESP · 2-Field',
+    spec: '>99.5% Capture · 70 kV TR-701A/B',
+    pos: [-eW / 2 + 0.3, 1.65, eD / 2 - 0.08],
+    rotY: 0,
+    width: 1.45,
+    height: 0.62,
+  }, mats);
+
   const espSign = new THREE.Mesh(
     new THREE.PlaneGeometry(4.4, 0.95),
-    new THREE.MeshStandardMaterial({ map: makeSignTexture('ESP-701 · 2-FIELD ESP', '>99.5% DUST CAPTURE · SC-703', '#1e3a5f', '#ffffff'), side: THREE.DoubleSide })
+    new THREE.MeshStandardMaterial({ map: makeSignTexture('ESP-701 · 2-FIELD ESP', '>99.5% DUST CAPTURE · SC-703', '#0075be', '#ffffff'), side: THREE.DoubleSide })
   );
   espSign.position.set(0, 1.0, -0.14);
   espSign.rotation.y = Math.PI;
   backWall.add(espSign);
 
-  // Outlet Duct + Inlet Damper Box -> Detailed FN-701 Radial Scroll ID Fan (250 kW) -> 32 m Flue Gas Stack ST-701!
+  // Outlet Duct (ANDRITZ signature blue!) -> Detailed FN-701 Radial Scroll ID Fan (250 kW) -> 32 m Flue Gas Stack ST-701!
   const dxStack = POS.ST701.x - POS.ESP701.x;
-  const outDuct = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.02, dxStack - 3.8, 16), mats.flueDuct);
+  const outDuct = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.02, dxStack - 3.8, 16), mats.andritzBlue);
   outDuct.rotation.z = Math.PI / 2;
   outDuct.position.set(eW / 2 + (dxStack - 3.8) / 2 - 0.3, 2.8, 0);
+  addEquipmentNameplate(espGroup, {
+    tag: 'ST-701',
+    model: 'ANDRITZ Kiln Flue Stack & CEMS',
+    spec: '32 m H · FN-701 250 kW ID Fan',
+    pos: [dxStack, 1.65, 1.52],
+    rotY: 0,
+    width: 1.25,
+    height: 0.54,
+  }, mats);
   const fanPlinth = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.55, 3.6), mats.concreteDark);
   fanPlinth.position.set(dxStack - 2.3, 0.275, -0.65);
   const idFan = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.55, 1.25, 24), mats.andritzBlue);
