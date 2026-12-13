@@ -16,13 +16,13 @@
 
 ---
 
-## Scoreboard (1 / 22 at 10/10)
+## Scoreboard (2 / 22 at 10/10)
 
 | # | Tag | Equipment | Module (`site/equipment/`) | Score | Missing Checks |
 |---|---|---|---|---|---|
 | 1 | `KL-801` | ANDRITZ LimeKiln™ + LimeCool™ | `kl801_rotary_kiln.js` | **6 / 10** | P1 (52m vs 80m), P3, P9, P10 |
 | 2 | `FL-701` | ANDRITZ LimeDry-H™ Mud Filter | `fl701_limedry_filter.js` | **10 / 10** | None (P1–P10 verified) |
-| 3 | `FL-401A/B` | ANDRITZ LimeWhite-H™ WL Disc Filters | `fl401_limewhite_filters.js` | **6 / 10** | P3 (row of hinged manways), P8 (braided flex hoses), P9, P10 |
+| 3 | `FL-401A/B` | ANDRITZ LimeWhite-H™ WL Disc Filters | `fl401_limewhite_filters.js` | **10 / 10** | None (P1–P10 verified) |
 | 4 | `ESP-701` | ANDRITZ Dry ESP + ID Fan + Stack | `esp701_esp_stack.js` | **6 / 10** | P3 (hopper doors), P6 (waffle grid ribs), P9, P10 |
 | 5 | `FD-701` | ANDRITZ LimeFlash-H™ Flash Dryer | `fd701_flash_dryer.js` | **6 / 10** | P3, P5, P9, P10 |
 | 6 | `FH-801` | ANDRITZ LimeFire™ Burner & Crusher | `fh801_burner_crusher.js` | **7 / 10** | P2, P9, P10 |
@@ -67,13 +67,14 @@
 - **Renders:** Before `renders/FL-701/2026-12-13_score6.png` → After `renders/FL-701/2026-12-13_score10.png`
 
 ### 3. `FL-401A/B` — ANDRITZ LimeWhite-H™ Pressurized White Liquor Disc Filters (`site/equipment/fl401_limewhite_filters.js`)
-- **Score:** `6 / 10` (`P1 P2 P4 P5 P6 P7` pass; missing `P3 P8 P9 P10`)
+- **Score:** `10 / 10` (`P1–P10` all verified against ANDRITZ LimeWhite-H™ reference)
 - **ANDRITZ References (ANDRITZ):**
   - Product page: https://www.andritz.com/products-en/pulp-and-paper/pulp-production/kraft-pulp/white-liquor-plants/limewhite
   - Image 1 (ANDRITZ): `research/FL-401A/andritz_limewhite_h_1.jpg` (https://www.andritz.com/resource/image/394536/keyvisual-highres/xs/2/keyvisual-limewhite-h-pulp-and-paper.png)
   - Image 2 (ANDRITZ): `research/FL-401A/andritz_limewhite_h_2.jpg` (https://www.andritz.com/resource/image/368672/keyvisual-highres/xs/2/spectrum41-aeaenekoski-limewhite-cover.jpg)
   - Image 3 (ANDRITZ): `research/FL-401A/andritz_h_family_3.jpg` (https://www.andritz.com/resource/image/659342/keyvisual-highres/xs/3/linkedin-wlph-family.png)
-- **Key Dimensions & ANDRITZ Features:** Pressurized horizontal vessel performing both white liquor filtration and lime mud washing; row of 7 circular bolted hinged inspection manways with twin-pin hinges & grab handles along the upper sloped shell; row of curved braided stainless flexible filtrate hoses connecting to lower flanged manifold; oscillating hollow center shaft, fixed scrapers, riveted nameplate.
+- **Key Dimensions & ANDRITZ Features:** Pressurized horizontal vessel performing both white liquor filtration and lime mud washing; row of 7 circular bolted hinged inspection manways with twin-pin hinges & grab handles along the upper sloped shell; row of 7 curved braided stainless flexible filtrate hoses connecting to lower flanged manifold; oscillating hollow center shaft, fixed scrapers, riveted 3D `ANDRITZ LimeWhite-H` stainless nameplate.
+- **Renders:** Before `renders/FL-401A/2026-12-13_score6.png` → After `renders/FL-401A/2026-12-13_score10.png`
 
 ### 4. `ESP-701` — ANDRITZ Dry Electrostatic Precipitator, ID Fan & Stack (`site/equipment/esp701_esp_stack.js`)
 - **Score:** `6 / 10` (`P1 P2 P4 P5 P7 P8` pass; missing `P3 P6 P9 P10`)

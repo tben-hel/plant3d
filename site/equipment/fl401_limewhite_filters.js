@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { makeSignTexture } from '../core/materials.js';
+import { addEquipmentNameplate } from './_shared.js';
 
 const S = {
   R_IN: 1.76,
@@ -433,7 +434,7 @@ export function createLimeWhiteHUnit(tag, posConfig, mats, cad = null) {
   }
   root.add(gearbox, beltGuard, screwDrive);
 
-  // --- 6. REAR LIGHT-BLUE LIME MILK FEED MANIFOLD & 2 BOTTOM AIR-AGITATOR HEADERS ---
+  // --- 6. REAR LIGHT-BLUE LIME MILK FEED MANIFOLD, BRAIDED FLEX HOSES & 7 HINGED INSPECTION MANWAYS (ANDRITZ LimeWhite-H™) ---
   const feedManifold = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, S.L_CYL - 0.2, 14), mats.feedSkyBlue);
   feedManifold.rotation.z = Math.PI / 2;
   feedManifold.position.set(0, -1.25, -S.R_OUT - 0.34);
@@ -444,6 +445,53 @@ export function createLimeWhiteHUnit(tag, posConfig, mats, cad = null) {
     bh.position.set(0, -S.R_OUT - 0.26, bz);
     root.add(bh);
   }
+
+  // Row of 7 signature ANDRITZ LimeWhite-H circular bolted hinged inspection manways along upper-rear sloped shell + 7 curved braided flex hoses!
+  const manwayCount = 7;
+  const manwayPitch = (S.L_CYL - 1.2) / (manwayCount - 1);
+  const mwAng = -Math.PI * 0.28; // upper-rear sloped face (always visible in Hero & Cutaway!)
+  for (let m = 0; m < manwayCount; m++) {
+    const mx = -((manwayCount - 1) / 2) * manwayPitch + m * manwayPitch;
+    const mwGrp = new THREE.Group();
+    mwGrp.position.set(mx, Math.cos(mwAng) * S.R_OUT, Math.sin(mwAng) * S.R_OUT);
+    mwGrp.rotation.x = mwAng;
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.37, 0.37, 0.10, 16), mats.stainlessDark);
+    const flange = new THREE.Mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.045, 16), mats.stainlessBright);
+    flange.position.y = 0.05;
+    const cover = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.36, 0.05, 16), mats.stainless);
+    cover.position.y = 0.08;
+    // Heavy twin-pin side hinge bar & U-grab handle
+    const hingePin = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.34, 8), mats.stainlessDark);
+    hingePin.rotation.x = Math.PI / 2;
+    hingePin.position.set(0.40, 0.08, 0);
+    const grabBar = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.05, 0.22), mats.stainlessBright);
+    grabBar.position.set(-0.22, 0.12, 0);
+    mwGrp.add(collar, flange, cover, hingePin, grabBar);
+    root.add(mwGrp);
+
+    // Curved braided stainless flexible filtrate/wash hose arching into lower manifold
+    const hCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(mx, -0.58, -S.R_OUT - 0.02),
+      new THREE.Vector3(mx, -0.68, -S.R_OUT - 0.34),
+      new THREE.Vector3(mx, -1.25, -S.R_OUT - 0.34),
+    ]);
+    root.add(new THREE.Mesh(new THREE.TubeGeometry(hCurve, 10, 0.042, 8, false), mats.stainlessBright));
+    const portFl = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.04, 10), mats.stainlessDark);
+    portFl.rotation.x = Math.PI / 2;
+    portFl.position.set(mx, -0.58, -S.R_OUT - 0.06);
+    root.add(portFl);
+  }
+
+  // Physical Riveted 3D ANDRITZ Stainless Nameplate on Front Saddle Pedestal
+  addEquipmentNameplate(root, {
+    tag,
+    model: 'ANDRITZ LimeWhite-H™ Disc Filter',
+    spec: '15 Discs · 3.8 bar · Hollow Shaft CPR',
+    pos: [-2.4, S.Y_FLOOR + 0.72, 1.48],
+    rotY: 0,
+    width: 1.30,
+    height: 0.56,
+  }, mats);
 
   // --- 7. REV 6 1-5 CM LIMEWHITE-H™ PRECISION DETAILS ---
   if (cad) {
